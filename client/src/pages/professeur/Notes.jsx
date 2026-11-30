@@ -6,8 +6,10 @@ import { Spinner } from '../../components/ui/Loader';
 import EmptyState from '../../components/ui/EmptyState';
 import toast from 'react-hot-toast';
 import { getAppreciation } from '../../utils/helpers';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Notes() {
+  const { user } = useAuth();
   const [filieres, setFilieres] = useState([]);
   const [matieres, setMatieres] = useState([]);
   const [etudiants, setEtudiants] = useState([]);
@@ -24,7 +26,11 @@ export default function Notes() {
   useEffect(() => {
     Promise.all([filiereAPI.getAll(), matiereAPI.getAll()]).then(([fils, mats]) => {
       setFilieres(fils);
-      setMatieres(mats);
+      // un enseignant ne voit que ses matières (l'API refuse les autres)
+      const mesIds = user?.professeur?.matieres?.map((x) => x.matiereId);
+      const visibles = user?.role === 'PROFESSEUR' ? mats.filter((m) => mesIds?.includes(m.id)) : mats;
+      setMatieres(visibles);
+      if (user?.role === 'PROFESSEUR') setFilieres((f) => f.filter((fi) => visibles.some((m) => m.filiereId === fi.id)));
     });
   }, []);
 

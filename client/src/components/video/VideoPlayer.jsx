@@ -39,7 +39,7 @@ export default function VideoPlayer({ video }) {
   return (
     <div className="aspect-video rounded-2xl overflow-hidden bg-black shadow-card">
       {src.type === 'iframe' ? (
-        <iframe src={src.src} title={video.titre} className="w-full h-full" loading="lazy"
+        <iframe src={src.src} title={video.titre} className="w-full h-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen />
       ) : (
         // preload="metadata" : économise la bande passante (forfaits mobiles à Djibouti)

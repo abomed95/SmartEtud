@@ -17,6 +17,9 @@ app.disable('x-powered-by');
 
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-site' },
+  // YouTube refuse la lecture intégrée sans en-tête Referer (erreur 153) :
+  // on transmet l'origine seule (jamais le chemin complet) aux sites tiers.
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {

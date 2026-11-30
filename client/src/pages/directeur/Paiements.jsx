@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 
 const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const TYPE_PAI = ['ESPECES','VIREMENT','CHEQUE','MOBILE_MONEY'];
+const TYPE_LABELS = { ESPECES: 'Espèces', VIREMENT: 'Virement bancaire', CHEQUE: 'Chèque', MOBILE_MONEY: 'Mobile money (D-Money, Waafi)' };
 const STATUT_BADGE = { PAYE: 'badge-success', PARTIEL: 'badge-warning', IMPAYE: 'badge-danger' };
 
 export default function Paiements() {
@@ -23,7 +24,7 @@ export default function Paiements() {
   const [etudiants, setEtudiants] = useState([]);
   const [searchEtu, setSearchEtu] = useState('');
 
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
   const watchMontant = watch('montant');
   const watchMontantPaye = watch('montantPaye');
 
@@ -187,7 +188,7 @@ export default function Paiements() {
                           type="button"
                           className="w-full text-left px-3 py-2 hover:bg-slate-50 text-sm"
                           onClick={() => {
-                            document.querySelector('[name=etudiantId]')?.setAttribute('value', e.id);
+                            setValue('etudiantId', e.id, { shouldValidate: true }); // (avant : modification du DOM ignorée par le formulaire)
                             setSearchEtu(`${e.nom} ${e.prenom} (${e.matricule})`);
                             setEtudiants([]);
                           }}
@@ -198,7 +199,8 @@ export default function Paiements() {
                     </div>
                   )}
                 </div>
-                <input {...register('etudiantId', { required: 'Requis' })} type="hidden" />
+                <input {...register('etudiantId', { required: 'Choisissez un étudiant dans la liste' })} type="hidden" />
+                {errors.etudiantId && <p className="text-red-500 text-xs mt-1">{errors.etudiantId.message}</p>}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -237,7 +239,7 @@ export default function Paiements() {
             <label className="block text-sm font-medium text-slate-700 mb-1">Type de paiement</label>
             <select {...register('typePaiement')} className="input-field">
               <option value="">Sélectionner...</option>
-              {TYPE_PAI.map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
+              {TYPE_PAI.map(t => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
             </select>
           </div>
           <div>
