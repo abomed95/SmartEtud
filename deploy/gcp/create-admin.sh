@@ -10,8 +10,12 @@ gcloud run jobs deploy "${SERVICE}-admin" --image="$IMAGE" --region="$REGION" \
   --set-cloudsql-instances="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}" \
   --set-secrets=DATABASE_URL=aqoon-database-url:latest \
   --set-env-vars="ADMIN_EMAIL=${ADMIN_EMAIL}" --command=node --args=prisma/create-admin.js --max-retries=0 >/dev/null
-EXEC="$(gcloud run jobs execute "${SERVICE}-admin" --region="$REGION" --wait --format='value(metadata.name)')"
-sleep 5
+# Le script prisma/create-admin.js doit être présent dans l'image déployée : lancer deploy.sh avant si besoin
+STATUS=0
+gcloud run jobs execute "${SERVICE}-admin" --region="$REGION" --wait || STATUS=$?
+EXEC="$(gcloud run jobs executions list --job="${SERVICE}-admin" --region="$REGION" --limit=1 --format='value(metadata.name)')"
+sleep 10   # délai d'arrivée des journaux
 echo "──── Résultat ────"
 gcloud logging read "resource.type=cloud_run_job AND labels.\"run.googleapis.com/execution_name\"=\"${EXEC}\"" \
   --project="$PROJECT_ID" --limit=10 --format='value(textPayload)' | tac
+exit $STATUS
