@@ -6,16 +6,25 @@ set -euo pipefail
 PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
 : "${PROJECT_ID:?Définissez PROJECT_ID (ou : gcloud config set project VOTRE_PROJET)}"
 REGION="${REGION:-europe-west1}"
+# Session Cloud Shell sans compte connecté : on s'arrête plutôt que de deviner
+if [ -z "$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null)" ]; then
+  echo "❌ Aucun compte Google connecté. Lancez : gcloud auth login   puis relancez ce script." >&2
+  exit 1
+fi
 BUCKET="${BUCKET:-${PROJECT_ID}-aqoon-videos}"
 SA="${SA:-aqoon-run@${PROJECT_ID}.iam.gserviceaccount.com}"
 SERVICE="${SERVICE:-aqoon-unefd}"
 # Instance Cloud SQL : celle déjà branchée sur le service s'il existe, sinon aqoon-pg
 if [ -z "${SQL_INSTANCE:-}" ]; then
-  CONN="$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" \
-    --format='value(spec.template.metadata.annotations."run.googleapis.com/cloudsql-instances")' 2>/dev/null || true)"
-  SQL_INSTANCE="${CONN##*:}"
+  if gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" --format='value(metadata.name)' >/dev/null 2>&1; then
+    CONN="$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" \
+      --format='value(spec.template.metadata.annotations."run.googleapis.com/cloudsql-instances")')"
+    SQL_INSTANCE="${CONN##*:}"
+    [ -n "$SQL_INSTANCE" ] || { echo "❌ Instance Cloud SQL introuvable sur $SERVICE : précisez SQL_INSTANCE=..." >&2; exit 1; }
+  else
+    SQL_INSTANCE="aqoon-pg"   # premier déploiement : instance créée par setup.sh
+  fi
 fi
-SQL_INSTANCE="${SQL_INSTANCE:-aqoon-pg}"
 echo "▶ Projet $PROJECT_ID · région $REGION · base $SQL_INSTANCE"
 CLIENT_URL="${CLIENT_URL:-}"
 
