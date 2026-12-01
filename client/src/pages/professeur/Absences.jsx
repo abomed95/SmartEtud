@@ -164,10 +164,10 @@ export default function ProfAbsences() {
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${etu.sexe === 'F' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                    {etu.nom.charAt(0)}{etu.prenom.charAt(0)}
+                    {etu.prenom.charAt(0)}{etu.nom.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-medium text-sm text-slate-900">{etu.nom} {etu.prenom}</p>
+                    <p className="font-medium text-sm text-slate-900">{etu.prenom} {etu.nom}</p>
                     <p className="text-xs text-slate-400 font-mono">{etu.matricule}</p>
                   </div>
                 </div>

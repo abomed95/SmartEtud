@@ -14,8 +14,8 @@ const { ah, HttpError, etabIdFor } = require('../utils/scope');
 const MAX_LIGNES = 3000;
 const MAX_COMPTES = 300; // création de comptes = hachage bcrypt (~70 ms chacun) : on borne la durée de la requête
 const COLONNES = [
-  { cle: 'nom', titre: 'Nom *', largeur: 20 },
   { cle: 'prenom', titre: 'Prénom *', largeur: 20 },
+  { cle: 'nom', titre: 'Nom *', largeur: 20 },
   { cle: 'sexe', titre: 'Sexe (M/F)', largeur: 12 },
   { cle: 'dateNaissance', titre: 'Date de naissance (JJ/MM/AAAA)', largeur: 26 },
   { cle: 'telephone', titre: 'Téléphone', largeur: 18 },
@@ -188,7 +188,7 @@ const analyser = async (lignes, etablissementId) => {
       msg.push(`Téléphone déjà attribué (matricule ${telephones.get(telephone.replace(/\D/g, ''))})`);
     }
 
-    if (msg.length) erreurs.push({ ligne: numero, etudiant: `${nom} ${prenom}`.trim() || '—', messages: msg });
+    if (msg.length) erreurs.push({ ligne: numero, etudiant: `${prenom} ${nom}`.trim() || '—', messages: msg });
     else {
       valides.push({
         ligne: numero, nom, prenom, sexe, dateNaissance, telephone, email, acces,
@@ -383,7 +383,7 @@ const exporterEtudiants = ah(async (req, res) => {
 
   const { wb, ws } = nouveauClasseur('Etudiants', [
     { header: 'Matricule', key: 'matricule', width: 15 },
-    { header: 'Nom', key: 'nom', width: 18 }, { header: 'Prénom', key: 'prenom', width: 18 },
+    { header: 'Prénom', key: 'prenom', width: 18 }, { header: 'Nom', key: 'nom', width: 18 },
     { header: 'Sexe', key: 'sexe', width: 7 }, { header: 'Date de naissance', key: 'dateNaissance', width: 16, style: { numFmt: 'dd/mm/yyyy' } },
     { header: 'Téléphone', key: 'telephone', width: 17 }, { header: 'Email', key: 'email', width: 28 },
     { header: 'Filière', key: 'filiere', width: 30 }, { header: 'Niveau', key: 'niveau', width: 13 },
@@ -438,7 +438,7 @@ const exporterPaiements = ah(async (req, res) => {
   const libMode = { ESPECES: 'Espèces', VIREMENT: 'Virement bancaire', CHEQUE: 'Chèque', MOBILE_MONEY: 'Mobile money' };
   paiements.forEach((p) => ws.addRow({
     reference: p.reference, date: p.datePaiement || p.createdAt, matricule: p.etudiant.matricule,
-    etudiant: `${p.etudiant.nom} ${p.etudiant.prenom}`, telephone: p.etudiant.telephone, filiere: p.etudiant.filiere?.nom,
+    etudiant: `${p.etudiant.prenom} ${p.etudiant.nom}`, telephone: p.etudiant.telephone, filiere: p.etudiant.filiere?.nom,
     objet: p.description, periode: [p.mois, p.annee].filter(Boolean).join(' '), mode: libMode[p.typePaiement] || p.typePaiement,
     du: p.montant, paye: p.montantPaye, reste: p.montant - p.montantPaye, statut: libStatut[p.statut],
   }));
@@ -482,7 +482,7 @@ const modeleNotes = ah(async (req, res) => {
   const eleves = await elevesDeLaClasse(ev.matiere, ev.niveauId);
   const { wb, ws } = nouveauClasseur('Notes', [
     { header: 'Matricule', key: 'matricule', width: 16 },
-    { header: 'Nom', key: 'nom', width: 20 }, { header: 'Prénom', key: 'prenom', width: 20 },
+    { header: 'Prénom', key: 'prenom', width: 20 }, { header: 'Nom', key: 'nom', width: 20 },
     { header: 'Note /20', key: 'note', width: 11 }, { header: 'Observation', key: 'observation', width: 40 },
   ]);
   eleves.forEach((e) => ws.addRow({ matricule: e.matricule, nom: e.nom, prenom: e.prenom }));
@@ -546,7 +546,7 @@ const importerNotes = ah(async (req, res) => {
     if (!matricule && String(brute).trim() === '') return;
     total += 1;
     const e = parMatricule.get(norm(matricule));
-    const nomEleve = e ? `${e.nom} ${e.prenom}` : matricule || '—';
+    const nomEleve = e ? `${e.prenom} ${e.nom}` : matricule || '—';
     if (String(brute).trim() === '' || ['abs', 'absent', 'absente'].includes(norm(brute))) { vides += 1; return; }
     const msg = [];
     if (!e) msg.push(`Matricule « ${matricule} » absent de cette classe`);

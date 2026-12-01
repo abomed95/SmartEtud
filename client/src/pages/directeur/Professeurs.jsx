@@ -87,7 +87,7 @@ export default function Professeurs() {
   };
 
   const filtered = professeurs.filter(p =>
-    `${p.nom} ${p.prenom}`.toLowerCase().includes(search.toLowerCase()) ||
+    `${p.prenom} ${p.nom}`.toLowerCase().includes(search.toLowerCase()) ||
     p.email.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -116,10 +116,10 @@ export default function Professeurs() {
             <motion.div key={prof.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="card p-5">
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center flex-shrink-0 text-indigo-700 font-bold">
-                  {prof.nom.charAt(0)}{prof.prenom?.charAt(0) || ''}
+                  {prof.prenom?.charAt(0) || ''}{prof.nom.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-slate-900 truncate">{prof.nom} {prof.prenom}</p>
+                  <p className="font-semibold text-slate-900 truncate">{prof.prenom} {prof.nom}</p>
                   <p className="text-xs text-slate-400 truncate">{prof.email}</p>
                   {prof.professeur?.specialite && (
                     <p className="text-xs text-indigo-600 mt-0.5 truncate">{prof.professeur.specialite}</p>
@@ -155,13 +155,13 @@ export default function Professeurs() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+              <input {...register('prenom')} className="input-field" />
+            </div>
+            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
               <input {...register('nom', { required: 'Requis' })} className="input-field" />
               {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom.message}</p>}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
-              <input {...register('prenom')} className="input-field" />
             </div>
           </div>
           {!editProf && (
@@ -227,7 +227,7 @@ export default function Professeurs() {
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer le professeur" message={`Supprimer "${deleteDialog?.nom} ${deleteDialog?.prenom}" ?`} />
+      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer le professeur" message={`Supprimer "${deleteDialog?.prenom} ${deleteDialog?.nom}" ?`} />
     </div>
   );
 }

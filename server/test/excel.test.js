@@ -46,10 +46,10 @@ test('modèle : filières de l\'établissement uniquement, en liste déroulante'
 test('import : aperçu sans écriture, puis création des lignes valides seulement', async () => {
   const wb = await classeur(await get('/api/etudiants/import/modele', tokens.sec));
   const ws = wb.getWorksheet('Etudiants');
-  ws.getRow(2).values = ['Import', 'Amina', 'F', new Date(Date.UTC(2004, 2, 12)), '77 11 22 33', 'amina@import.test', 'Informatique & Bureautique', 'Niveau 1', 'oui'];
-  ws.getRow(3).values = ['Import', 'Said', 'M', '05/06/2003', '77 11 22 34', '', 'informatique & bureautique', 'niveau 2', 'non'];
-  ws.getRow(4).values = ['Import', 'Erreur', 'X', '31/02/2003', '12', 'pas-un-email', 'Médecine', '', 'oui'];
-  ws.getRow(5).values = ['Import', 'Amina', 'F', '12/03/2004', '', '', 'Informatique & Bureautique', '', '']; // doublon ligne 2
+  ws.getRow(2).values = ['Amina', 'Import', 'F', new Date(Date.UTC(2004, 2, 12)), '77 11 22 33', 'amina@import.test', 'Informatique & Bureautique', 'Niveau 1', 'oui'];
+  ws.getRow(3).values = ['Said', 'Import', 'M', '05/06/2003', '77 11 22 34', '', 'informatique & bureautique', 'niveau 2', 'non'];
+  ws.getRow(4).values = ['Erreur', 'Import', 'X', '31/02/2003', '12', 'pas-un-email', 'Médecine', '', 'oui'];
+  ws.getRow(5).values = ['Amina', 'Import', 'F', '12/03/2004', '', '', 'Informatique & Bureautique', '', '']; // doublon ligne 2
   const buffer = await wb.xlsx.writeBuffer();
   const avant = await prisma.etudiant.count();
 
@@ -130,4 +130,11 @@ test('import des notes : modèle pré-rempli, aperçu, import, anti-doublon, dro
   assert.equal((await post('apercu', tokens.prof, `matiereId=${autre.id}`)).status, 403);
   assert.equal((await get(`/api/notes/import/modele?matiereId=${mat.id}`, tokens.etu)).status, 403);
   await prisma.note.deleteMany({ where: { matiereId: mat.id, type: 'EXAMEN', periode: 'Semestre 2' } });
+});
+
+test('prénom avant le nom : modèle d\'import, export et bulletin', async () => {
+  const modele = await classeur(await get('/api/etudiants/import/modele', tokens.sec));
+  assert.deepEqual(modele.getWorksheet('Etudiants').getRow(1).values.slice(1, 3), ['Prénom *', 'Nom *']);
+  const exp = (await classeur(await get('/api/etudiants/export', tokens.sec))).getWorksheet('Etudiants');
+  assert.deepEqual(exp.getRow(1).values.slice(2, 4), ['Prénom', 'Nom']);
 });

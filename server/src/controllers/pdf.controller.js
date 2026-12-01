@@ -52,7 +52,7 @@ const generateBulletin = ah(async (req, res) => {
 
   doc.fillColor('#1D1D1F').font('Helvetica-Bold').fontSize(11).text('Étudiant');
   doc.font('Helvetica').fontSize(10)
-    .text(`${etudiant.nom} ${etudiant.prenom}   ·   Matricule ${etudiant.matricule}`)
+    .text(`${etudiant.prenom} ${etudiant.nom}   ·   Matricule ${etudiant.matricule}`)
     .text(`Filière : ${etudiant.filiere?.nom || '—'}   ·   Niveau : ${etudiant.niveau?.nom || '—'}`);
   doc.moveDown();
 
@@ -104,7 +104,7 @@ const generateRecu = ah(async (req, res) => {
     .text(`Date : ${new Date(paiement.datePaiement || paiement.createdAt).toLocaleDateString('fr-FR')}`, { align: 'right' });
   doc.moveDown();
   doc.fillColor('#1D1D1F').font('Helvetica-Bold').fontSize(10).text('Reçu de');
-  doc.font('Helvetica').text(`${paiement.etudiant.nom} ${paiement.etudiant.prenom} — ${paiement.etudiant.matricule}`)
+  doc.font('Helvetica').text(`${paiement.etudiant.prenom} ${paiement.etudiant.nom} — ${paiement.etudiant.matricule}`)
     .text(`Filière : ${paiement.etudiant.filiere?.nom || '—'}`);
   doc.moveDown();
   doc.font('Helvetica-Bold').text('Objet');
@@ -153,7 +153,7 @@ const generateAttestation = ah(async (req, res) => {
     `La Direction de l'établissement « ${etudiant.etablissement?.nom} » atteste que :`, { align: 'left' }
   );
   doc.moveDown();
-  doc.font('Helvetica-Bold').fontSize(14).text(`${etudiant.nom.toUpperCase()} ${etudiant.prenom}`, { align: 'center' });
+  doc.font('Helvetica-Bold').fontSize(14).text(`${etudiant.prenom} ${etudiant.nom.toUpperCase()}`, { align: 'center' });
   doc.font('Helvetica').fontSize(10).fillColor(GRIS).text(
     `Matricule ${etudiant.matricule}${etudiant.dateNaissance ? ` · né(e) le ${new Date(etudiant.dateNaissance).toLocaleDateString('fr-FR')}` : ''}`,
     { align: 'center' }

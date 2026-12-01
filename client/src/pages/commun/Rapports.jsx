@@ -15,7 +15,7 @@ export default function Rapports() {
   useEffect(() => { etudiantAPI.getAll().then(setEtudiants).catch(() => toast.error('Erreur de chargement')); }, []);
 
   const liste = useMemo(() => (etudiants || []).filter((e) =>
-    `${e.nom} ${e.prenom} ${e.matricule}`.toLowerCase().includes(search.toLowerCase())), [etudiants, search]);
+    `${e.prenom} ${e.nom} ${e.matricule}`.toLowerCase().includes(search.toLowerCase())), [etudiants, search]);
 
   const dl = async (e, kind) => {
     setBusy(`${e.id}-${kind}`);
@@ -37,7 +37,7 @@ export default function Rapports() {
           {liste.map((e) => (
             <div key={e.id} className="flex items-center gap-3 px-4 py-3 border-b border-separator/40 last:border-0">
               <div className="flex-1 min-w-0">
-                <p className="text-[15px] text-slate-900">{e.nom} {e.prenom}</p>
+                <p className="text-[15px] text-slate-900">{e.prenom} {e.nom}</p>
                 <p className="text-[13px] text-slate-400">{e.matricule} · {e.filiere?.nom}</p>
               </div>
               <button onClick={() => dl(e, 'bulletin')} className="btn-secondary !min-h-[34px] !px-3 text-[13px]" disabled={!!busy}>

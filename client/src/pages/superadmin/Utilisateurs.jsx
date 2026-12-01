@@ -79,7 +79,7 @@ export default function Utilisateurs() {
   };
 
   const filtered = users.filter(u =>
-    `${u.nom} ${u.prenom} ${u.email}`.toLowerCase().includes(search.toLowerCase())
+    `${u.prenom} ${u.nom} ${u.email}`.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -126,10 +126,10 @@ export default function Utilisateurs() {
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center text-sm font-bold text-slate-600 flex-shrink-0">
-                          {u.nom.charAt(0)}{u.prenom?.charAt(0) || ''}
+                          {u.prenom?.charAt(0) || ''}{u.nom.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-slate-900">{u.nom} {u.prenom}</p>
+                          <p className="font-medium text-sm text-slate-900">{u.prenom} {u.nom}</p>
                           <p className="text-xs text-slate-400">{u.email}</p>
                         </div>
                       </div>
@@ -155,13 +155,13 @@ export default function Utilisateurs() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+              <input {...register('prenom')} className="input-field" />
+            </div>
+            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
               <input {...register('nom', { required: 'Requis' })} className="input-field" />
               {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom.message}</p>}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
-              <input {...register('prenom')} className="input-field" />
             </div>
           </div>
           <div>
@@ -217,7 +217,7 @@ export default function Utilisateurs() {
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer l'utilisateur" message={`Supprimer "${deleteDialog?.nom} ${deleteDialog?.prenom}" ?`} />
+      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer l'utilisateur" message={`Supprimer "${deleteDialog?.prenom} ${deleteDialog?.nom}" ?`} />
     </div>
   );
 }
