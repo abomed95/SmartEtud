@@ -44,14 +44,17 @@ function Photo({ src, alt, className = '', children }) {
   );
 }
 
-/** Illustration du héros : arcs du logo, étoile et métiers enseignés. */
-function IllustrationHero() {
-  const tuiles = [
-    { Icon: Scissors, label: 'Couture', pos: 'left-[8%] top-[16%]', c: 'bg-[#7B3FB0]', d: 0 },
-    { Icon: ChefHat, label: 'Cuisine', pos: 'right-[10%] top-[10%]', c: 'bg-[#2E9E44]', d: 0.4 },
-    { Icon: Laptop, label: 'Informatique', pos: 'left-[14%] bottom-[14%]', c: 'bg-[#1E73BE]', d: 0.8 },
-    { Icon: Sparkles, label: 'Coiffure', pos: 'right-[8%] bottom-[20%]', c: 'bg-[#E0252B]', d: 1.2 },
-  ];
+const POSITIONS = ['left-[8%] top-[16%]', 'right-[10%] top-[10%]', 'left-[14%] bottom-[14%]', 'right-[8%] bottom-[20%]'];
+const COULEURS = ['bg-[#7B3FB0]', 'bg-[#2E9E44]', 'bg-[#1E73BE]', 'bg-[#E0252B]'];
+
+/** Majuscule initiale à l'affichage (les filières sont parfois saisies en minuscules). */
+const capitaliser = (t) => (t ? t.charAt(0).toLocaleUpperCase('fr-FR') + t.slice(1) : t);
+
+/** Illustration du héros : logo + vignettes des formations réellement proposées. */
+function IllustrationHero({ formations }) {
+  const tuiles = formations.slice(0, 4).map((f, i) => ({
+    Icon: iconeFormation(f.nom), label: capitaliser(f.nom), pos: POSITIONS[i], c: COULEURS[i], d: i * 0.4,
+  }));
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#F4ECFB] via-[#EEF6FD] to-[#EAF7EC] dark:from-[#2A1640] dark:via-[#0F2238] dark:to-[#10291A]">
       <div className="absolute -left-16 -top-16 w-72 h-72 rounded-full bg-[#7B3FB0]/15 blur-3xl" />
@@ -138,7 +141,7 @@ export default function Accueil() {
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1 }}>
             <Photo src={LANDING.photos.hero} alt="Apprenantes du CASAF en formation" className="aspect-[4/3.4] rounded-[28px] shadow-sheet">
-              <IllustrationHero />
+              <IllustrationHero formations={formations} />
             </Photo>
           </motion.div>
         </section>
@@ -177,8 +180,8 @@ export default function Accueil() {
                     <span className="absolute left-5 bottom-4 w-11 h-11 rounded-xl bg-white/20 backdrop-blur text-white flex items-center justify-center"><Icon size={22} /></span>
                   </div>
                   <div className="p-5">
-                    <h3 className="text-[18px] font-semibold">{f.nom}</h3>
-                    {f.description && <p className="text-[14px] text-slate-600 mt-1">{f.description}</p>}
+                    <h3 className="text-[18px] font-semibold">{capitaliser(f.nom)}</h3>
+                    {f.description && <p className="text-[14px] text-slate-600 mt-1">{capitaliser(f.description)}</p>}
                     {(f.duree || f.niveaux?.length > 0) && (
                       <p className="text-[13px] text-slate-400 mt-3">
                         {f.duree ? `${f.duree} mois` : ''}{f.duree && f.niveaux?.length ? ' · ' : ''}{f.niveaux?.length ? `${f.niveaux.length} niveau(x)` : ''}
