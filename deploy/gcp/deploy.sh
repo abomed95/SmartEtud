@@ -2,12 +2,21 @@
 # Construit l'image, applique les migrations et déploie sur Cloud Run (via Cloud Build).
 # Usage : PROJECT_ID=mon-projet BUCKET=mon-bucket [CLIENT_URL=https://aqoon.unefd.dj] ./deploy/gcp/deploy.sh
 set -euo pipefail
-: "${PROJECT_ID:?Définissez PROJECT_ID}"
+# Valeurs par défaut déduites de Cloud Shell : plus besoin de « export » à chaque session
+PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
+: "${PROJECT_ID:?Définissez PROJECT_ID (ou : gcloud config set project VOTRE_PROJET)}"
 REGION="${REGION:-europe-west1}"
 BUCKET="${BUCKET:-${PROJECT_ID}-aqoon-videos}"
 SA="${SA:-aqoon-run@${PROJECT_ID}.iam.gserviceaccount.com}"
 SERVICE="${SERVICE:-aqoon-unefd}"
-SQL_INSTANCE="${SQL_INSTANCE:-aqoon-pg}"   # nom de l'instance Cloud SQL (existante ou créée par setup.sh)
+# Instance Cloud SQL : celle déjà branchée sur le service s'il existe, sinon aqoon-pg
+if [ -z "${SQL_INSTANCE:-}" ]; then
+  CONN="$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" \
+    --format='value(spec.template.metadata.annotations."run.googleapis.com/cloudsql-instances")' 2>/dev/null || true)"
+  SQL_INSTANCE="${CONN##*:}"
+fi
+SQL_INSTANCE="${SQL_INSTANCE:-aqoon-pg}"
+echo "▶ Projet $PROJECT_ID · région $REGION · base $SQL_INSTANCE"
 CLIENT_URL="${CLIENT_URL:-}"
 
 cd "$(dirname "$0")/../.."
