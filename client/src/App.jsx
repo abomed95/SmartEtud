@@ -6,6 +6,7 @@ import Layout from './components/layout/Layout';
 import Login from './pages/auth/Login';
 
 // Découpage du code par page : premier chargement plus léger sur les connexions mobiles
+const Accueil = lazy(() => import('./pages/public/Accueil'));
 const Profil = lazy(() => import('./pages/Profil'));
 const SuperAdminDashboard = lazy(() => import('./pages/superadmin/Dashboard'));
 const Etablissements = lazy(() => import('./pages/superadmin/Etablissements'));
@@ -75,7 +76,7 @@ function AppRoutes() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Accueil />} />
 
         <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
           <Route path="dashboard" element={<DashboardRouter />} />

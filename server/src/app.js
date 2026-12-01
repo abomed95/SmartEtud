@@ -24,6 +24,7 @@ app.use(helmet({
     useDefaults: true,
     directives: {
       'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com', 'https://storage.googleapis.com'],
+      'frame-ancestors': ["'none'"],
       'media-src': ["'self'", 'blob:', 'https://storage.googleapis.com'],
       'frame-src': ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
       'connect-src': ["'self'", 'https://storage.googleapis.com'],
@@ -68,6 +69,7 @@ app.use('/api/videos', require('./routes/video.routes'));
 app.use('/api/portail', require('./routes/portail.routes'));
 app.use('/api/alertes', require('./routes/alerte.routes'));
 app.use('/api/assistant', require('./routes/assistant.routes'));
+app.use('/api/public', require('./routes/public.routes'));
 
 app.get('/api/health', async (req, res) => {
   try {

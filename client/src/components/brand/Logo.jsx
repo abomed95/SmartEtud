@@ -37,7 +37,7 @@ export function LogoMark({ size = 36, className = '' }) {
 export function LogoWordmark({ width = 160, className = '' }) {
   const id = `cw${useId().replace(/:/g, '')}`;
   return (
-    <svg width={width} height={(width * 140) / 320} viewBox="0 0 320 140" className={className} role="img" aria-label={BRAND.nom}>
+    <svg width={width} height={typeof width === 'number' ? (width * 140) / 320 : undefined} viewBox="0 0 320 140" className={className} role="img" aria-label={BRAND.nom}>
       <Degrades id={id} />
       <path d={C.logo.vert} fill={`url(#${id}v)`} />
       <path d={C.logo.bleu} fill={`url(#${id}b)`} />

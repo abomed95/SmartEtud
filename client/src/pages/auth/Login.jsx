@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { Spinner } from '../../components/ui/Loader';
@@ -106,6 +106,8 @@ export default function Login() {
               </div>
             </div>
           )}
+
+          <p className="text-center mt-6"><Link to="/" className="btn-plain text-[14px]"><ArrowLeft size={15} /> Retour au site</Link></p>
 
           <p className="text-center text-[12px] text-slate-400 mt-8">© {BRAND.annee} {BRAND.complet} · {BRAND.pays}</p>
         </motion.div>

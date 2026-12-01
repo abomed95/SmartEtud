@@ -8,6 +8,8 @@ Plateforme de gestion du CASAF (Ali-Sabieh, Djibouti) : site public, inscription
 
 | Module | Pour qui | Description |
 |--------|----------|-------------|
+| Site public | Tout le monde | Page d'accueil (`/`) : mission, formations (lues dans l'application), services, contact WhatsApp. Textes dans `client/src/config/landing.js`, photos dans `client/public/accueil/` |
+| Import / export Excel | Direction, secrétariat, formateurs | Inscription des apprenantes et saisie des notes par fichier Excel (aperçu avant import) ; export des listes et des paiements |
 | Portail étudiant | Étudiant | Moyenne, notes par matière, évolution, absences, reste à payer, bulletin PDF |
 | Requêtes en ligne | Étudiant → Secrétariat | Attestation d'inscription, certificat de scolarité, relevé, réclamation de note ; suivi du statut ; PDF généré automatiquement une fois validé |
 | Vidéothèque | Enseignant → Étudiant | Cours en vidéo (lien YouTube/Vimeo ou fichier sur Cloud Storage), par filière/matière, avec suivi de progression |

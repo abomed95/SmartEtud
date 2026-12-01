@@ -1,0 +1,9 @@
+Photos de la page d'accueil du CASAF
+------------------------------------
+Déposez ici, au format JPEG (environ 1600 px de large, moins de 400 Ko) :
+  hero.jpg        grande photo en haut de la page (format paysage 4:3)
+  galerie-1.jpg   photo large de la section « Le centre » (16:9)
+  galerie-2.jpg   petite photo carrée
+  galerie-3.jpg   petite photo carrée
+Tant qu'une photo est absente, une illustration aux couleurs du centre s'affiche.
+Vérifiez l'accord des personnes photographiées avant publication.
