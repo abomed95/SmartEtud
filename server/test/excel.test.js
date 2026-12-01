@@ -26,6 +26,7 @@ before(async () => {
   tokens.sec = await login('secretariat@unefd.dj', 'Secret@2025!');
   tokens.arta = await login('directeur.arta@unefd.dj', 'Directeur@2025!');
   tokens.etu = await login('etudiant@unefd.dj', 'Etudiant@2025!');
+  tokens.prof = await login('ahmed.ibrahim@unefd.dj', 'Prof@2025!');
 });
 after(async () => {
   await prisma.user.deleteMany({ where: { email: { endsWith: '@import.test' } } });
@@ -98,4 +99,35 @@ test('export étudiants et paiements', async () => {
   // un autre établissement n'exporte pas les étudiants de l'UNEFD Djibouti
   const arta = (await classeur(await get('/api/etudiants/export', tokens.arta))).getWorksheet('Etudiants');
   assert.equal(arta.rowCount, 1);
+});
+
+test('import des notes : modèle pré-rempli, aperçu, import, anti-doublon, droits', async () => {
+  const mat = await prisma.matiere.findFirst({ where: { nom: 'Développement Web' } });
+  const autre = await prisma.matiere.findFirst({ where: { nom: 'Réseaux & Sécurité' } });
+  const q = `matiereId=${mat.id}&type=EXAMEN&periode=Semestre%202&annee=2025-2026`;
+  const wb = await classeur(await get(`/api/notes/import/modele?${q}`, tokens.prof));
+  const ws = wb.getWorksheet('Notes');
+  const nbEleves = await prisma.etudiant.count({ where: { filiereId: mat.filiereId, statut: 'ACTIF' } });
+  assert.equal(ws.rowCount, nbEleves + 1);
+  ws.getCell('D2').value = 15.5; ws.getCell('D3').value = '12,25'; ws.getCell('D4').value = 'ABS';
+  ws.getCell('D5').value = 25; ws.addRow(['INCONNU999', 'X', 'Y', 10]);
+  const buffer = await wb.xlsx.writeBuffer();
+  const post = async (mode, token = tokens.prof, query = q) => {
+    const form = new FormData(); form.append('fichier', new Blob([buffer]), 'notes.xlsx');
+    const r = await fetch(`${base}/api/notes/import?mode=${mode}&${query}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
+    return { status: r.status, data: await r.json() };
+  };
+  const ap = await post('apercu');
+  assert.equal(ap.status, 200);
+  assert.equal(ap.data.valides, 2);
+  assert.equal(ap.data.vides, nbEleves - 3); // absents / non saisis ignorés sans erreur
+  assert.equal(ap.data.erreurs.length, 2);   // note 25 + matricule inconnu
+  assert.equal(ap.data.moyenne, 13.88);
+  const imp = await post('import');
+  assert.equal(imp.data.crees, 2);
+  assert.equal((await post('apercu')).data.erreurs.filter((e) => e.messages.includes('Une note existe déjà pour cette évaluation')).length, 2);
+  // matière non affectée à l'enseignant
+  assert.equal((await post('apercu', tokens.prof, `matiereId=${autre.id}`)).status, 403);
+  assert.equal((await get(`/api/notes/import/modele?matiereId=${mat.id}`, tokens.etu)).status, 403);
+  await prisma.note.deleteMany({ where: { matiereId: mat.id, type: 'EXAMEN', periode: 'Semestre 2' } });
 });

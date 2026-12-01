@@ -129,4 +129,4 @@ const getBulletin = ah(async (req, res) => {
   res.json({ etudiant, detailMatieres, moyenneGenerale, appreciation, periode, annee });
 });
 
-module.exports = { getByEtudiant, getByNiveau, create, createBulk, update, remove, getBulletin, buildBulletin };
+module.exports = { getByEtudiant, getByNiveau, create, createBulk, update, remove, getBulletin, buildBulletin, assertMatiereAccess };

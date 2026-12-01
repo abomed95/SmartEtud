@@ -449,4 +449,131 @@ const exporterPaiements = ah(async (req, res) => {
   await envoyer(res, wb, 'paiements');
 });
 
-module.exports = { importer, modele, recevoir, analyser, lireFichier, exporterEtudiants, exporterPaiements };
+// --- Import des notes -------------------------------------------------------------
+//
+// Le modèle est pré-rempli avec les élèves de la classe (filière de la matière + niveau) :
+// l'enseignant ne saisit que la colonne « Note ». La correspondance se fait par matricule.
+
+const { assertMatiereAccess } = require('./note.controller');
+const TYPES_NOTE = ['DEVOIR', 'EXAMEN', 'INTERROGATION', 'TP', 'PROJET'];
+
+/** Paramètres de l'évaluation (query) + contrôle des droits sur la matière. */
+const parametresEvaluation = async (req) => {
+  const { matiereId, niveauId, periode, annee } = req.query;
+  const type = TYPES_NOTE.includes(req.query.type) ? req.query.type : 'DEVOIR';
+  if (!matiereId) throw new HttpError(400, 'Matière requise');
+  const matiere = await assertMatiereAccess(req.user, matiereId);
+  if (niveauId) {
+    const niveau = await prisma.niveau.findUnique({ where: { id: niveauId } });
+    if (!niveau || niveau.filiereId !== matiere.filiereId) throw new HttpError(400, 'Niveau invalide pour cette matière');
+  }
+  return { matiere, niveauId: niveauId || null, type, periode: periode || null, annee: annee || null };
+};
+
+const elevesDeLaClasse = (matiere, niveauId) => prisma.etudiant.findMany({
+  where: { filiereId: matiere.filiereId, statut: 'ACTIF', ...(niveauId ? { niveauId } : {}) },
+  select: { id: true, matricule: true, nom: true, prenom: true },
+  orderBy: [{ nom: 'asc' }, { prenom: 'asc' }]
+});
+
+/** GET /api/notes/import/modele?matiereId=&niveauId=&type=&periode=&annee= */
+const modeleNotes = ah(async (req, res) => {
+  const ev = await parametresEvaluation(req);
+  const eleves = await elevesDeLaClasse(ev.matiere, ev.niveauId);
+  const { wb, ws } = nouveauClasseur('Notes', [
+    { header: 'Matricule', key: 'matricule', width: 16 },
+    { header: 'Nom', key: 'nom', width: 20 }, { header: 'Prénom', key: 'prenom', width: 20 },
+    { header: 'Note /20', key: 'note', width: 11 }, { header: 'Observation', key: 'observation', width: 40 },
+  ]);
+  eleves.forEach((e) => ws.addRow({ matricule: e.matricule, nom: e.nom, prenom: e.prenom }));
+  for (let r = 2; r <= eleves.length + 1; r++) {
+    ws.getCell(`D${r}`).dataValidation = {
+      type: 'decimal', operator: 'between', allowBlank: true, formulae: [0, 20],
+      showErrorMessage: true, errorTitle: 'Note invalide', error: 'La note doit être comprise entre 0 et 20.'
+    };
+    ws.getCell(`D${r}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF8E1' } };
+    ['A', 'B', 'C'].forEach((c) => { ws.getCell(`${c}${r}`).font = { color: { argb: 'FF6E6E73' } }; });
+  }
+  const info = wb.addWorksheet('Evaluation');
+  info.getColumn(1).width = 18; info.getColumn(2).width = 50;
+  [['Matière', ev.matiere.nom], ['Type', ev.type], ['Période', ev.periode || '—'], ['Année', ev.annee || '—'],
+    ['Élèves', eleves.length], [],
+    ['Consignes', 'Saisissez uniquement la colonne « Note /20 » (virgule ou point acceptés).'],
+    ['', 'Laissez vide pour un élève absent : aucune note ne sera créée.'],
+    ['', 'Ne modifiez pas les matricules.']].forEach((l) => info.addRow(l));
+  info.getColumn(1).font = { bold: true };
+  const nomFichier = `notes_${norm(ev.matiere.nom).replace(/[^a-z0-9]+/g, '_')}`;
+  await envoyer(res, wb, nomFichier);
+});
+
+/** POST /api/notes/import?mode=apercu|import&matiereId=…  (fichier : champ « fichier ») */
+const importerNotes = ah(async (req, res) => {
+  const ev = await parametresEvaluation(req);
+  const eleves = await elevesDeLaClasse(ev.matiere, ev.niveauId);
+  const parMatricule = new Map(eleves.map((e) => [norm(e.matricule), e]));
+
+  const wb = new ExcelJS.Workbook();
+  try {
+    if (/\.csv$/i.test(req.file.originalname)) {
+      const texte = req.file.buffer.toString('utf8').replace(/^﻿/, '');
+      const l1 = texte.split('\n')[0];
+      await wb.csv.read(Readable.from([texte]), { parserOptions: { delimiter: (l1.match(/;/g) || []).length >= (l1.match(/,/g) || []).length ? ';' : ',' } });
+    } else await wb.xlsx.load(req.file.buffer);
+  } catch { throw new HttpError(400, 'Fichier illisible. Utilisez le modèle Excel (.xlsx).'); }
+  const ws = wb.worksheets.find((w) => norm(w.name) === 'notes') || wb.worksheets[0];
+
+  const cols = {};
+  ws.getRow(1).eachCell((c, i) => {
+    const t = norm(valeur(c.value));
+    if (t.startsWith('matricule')) cols.matricule = i;
+    else if (t.startsWith('note')) cols.note = i;
+    else if (t.startsWith('observation')) cols.observation = i;
+  });
+  if (!cols.matricule || !cols.note) throw new HttpError(400, 'Colonnes « Matricule » et « Note /20 » introuvables. Téléchargez le modèle.');
+
+  // Notes déjà saisies pour cette même évaluation : on refuse les doublons
+  const deja = new Set((await prisma.note.findMany({
+    where: { matiereId: ev.matiere.id, type: ev.type, periode: ev.periode, annee: ev.annee, etudiantId: { in: eleves.map((e) => e.id) } },
+    select: { etudiantId: true }
+  })).map((n) => n.etudiantId));
+
+  const valides = []; const erreurs = []; const vus = new Map(); let vides = 0; let total = 0;
+  ws.eachRow({ includeEmpty: false }, (row, numero) => {
+    if (numero === 1) return;
+    const matricule = String(valeur(row.getCell(cols.matricule).value)).trim();
+    const brute = valeur(row.getCell(cols.note).value);
+    const observation = cols.observation ? String(valeur(row.getCell(cols.observation).value) || '').slice(0, 500) || null : null;
+    if (!matricule && String(brute).trim() === '') return;
+    total += 1;
+    const e = parMatricule.get(norm(matricule));
+    const nomEleve = e ? `${e.nom} ${e.prenom}` : matricule || '—';
+    if (String(brute).trim() === '' || ['abs', 'absent', 'absente'].includes(norm(brute))) { vides += 1; return; }
+    const msg = [];
+    if (!e) msg.push(`Matricule « ${matricule} » absent de cette classe`);
+    const note = typeof brute === 'number' ? brute : Number(String(brute).replace(',', '.').trim());
+    if (Number.isNaN(note) || note < 0 || note > 20) msg.push(`Note « ${brute} » invalide (0 à 20)`);
+    if (e && vus.has(e.id)) msg.push(`Élève en double (déjà à la ligne ${vus.get(e.id)})`);
+    if (e && deja.has(e.id)) msg.push('Une note existe déjà pour cette évaluation');
+    if (e) vus.set(e.id, vus.get(e.id) || numero);
+    if (msg.length) erreurs.push({ ligne: numero, etudiant: nomEleve, messages: msg });
+    else valides.push({ ligne: numero, etudiantId: e.id, etudiant: nomEleve, matricule: e.matricule, valeur: Math.round(note * 100) / 100, observation });
+  });
+  if (total > MAX_LIGNES) throw new HttpError(400, `Maximum ${MAX_LIGNES} lignes`);
+
+  const moyenne = valides.length ? +(valides.reduce((s, v) => s + v.valeur, 0) / valides.length).toFixed(2) : null;
+  if (req.query.mode !== 'import') {
+    return res.json({ mode: 'apercu', total, valides: valides.length, vides, erreurs, moyenne, apercu: valides.slice(0, 50) });
+  }
+  if (!valides.length) throw new HttpError(400, 'Aucune note valide à importer');
+  const r = await prisma.note.createMany({
+    data: valides.map((v) => ({
+      etudiantId: v.etudiantId, matiereId: ev.matiere.id, niveauId: ev.niveauId, valeur: v.valeur,
+      type: ev.type, periode: ev.periode, annee: ev.annee, observation: v.observation
+    }))
+  });
+  res.status(201).json({ mode: 'import', crees: r.count, ignores: erreurs.length, vides, moyenne, erreurs });
+});
+
+module.exports = {
+  importer, modele, recevoir, analyser, lireFichier, exporterEtudiants, exporterPaiements, modeleNotes, importerNotes
+};

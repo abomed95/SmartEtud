@@ -88,7 +88,13 @@ export const noteAPI = {
   create: (data) => api.post('/notes', data),
   createBulk: (data) => api.post('/notes/bulk', data),
   update: (id, data) => api.put(`/notes/${id}`, data),
-  remove: (id) => api.delete(`/notes/${id}`)
+  remove: (id) => api.delete(`/notes/${id}`),
+  modeleImport: (params) => api.get('/notes/import/modele', { params, responseType: 'blob' }),
+  importer: (file, params) => {
+    const form = new FormData();
+    form.append('fichier', file);
+    return api.post('/notes/import', form, { params, headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 });
+  }
 };
 
 export const absenceAPI = {
