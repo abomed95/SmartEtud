@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, CreditCard, Search, FileDown, Pencil } from 'lucide-react';
+import { Plus, CreditCard, Search, FileDown, Pencil, Download } from 'lucide-react';
+import { downloadBlob } from '../../utils/helpers';
 import { useForm } from 'react-hook-form';
 import { paiementAPI, etudiantAPI } from '../../services/api';
 import Modal from '../../components/ui/Modal';
@@ -10,6 +11,7 @@ import toast from 'react-hot-toast';
 
 const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const TYPE_PAI = ['ESPECES','VIREMENT','CHEQUE','MOBILE_MONEY'];
+const TYPE_LABELS = { ESPECES: 'Espèces', VIREMENT: 'Virement bancaire', CHEQUE: 'Chèque', MOBILE_MONEY: 'Mobile money (D-Money, Waafi)' };
 const STATUT_BADGE = { PAYE: 'badge-success', PARTIEL: 'badge-warning', IMPAYE: 'badge-danger' };
 
 export default function Paiements() {
@@ -23,7 +25,7 @@ export default function Paiements() {
   const [etudiants, setEtudiants] = useState([]);
   const [searchEtu, setSearchEtu] = useState('');
 
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm();
   const watchMontant = watch('montant');
   const watchMontantPaye = watch('montantPaye');
 
@@ -89,17 +91,26 @@ export default function Paiements() {
           <h1 className="page-title">Paiements</h1>
           <p className="text-slate-500 text-sm mt-1">{paiements.length} paiement(s)</p>
         </div>
-        <button onClick={openCreate} className="btn-primary"><Plus size={18} />Nouveau paiement</button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={async () => {
+              try { downloadBlob(await paiementAPI.exporter({ statut: filterStatut || undefined }), `paiements_${new Date().toISOString().slice(0, 10)}.xlsx`); }
+              catch { toast.error('Export impossible'); }
+            }}
+            className="btn-secondary"
+          ><Download size={17} /> Exporter</button>
+          <button onClick={openCreate} className="btn-primary"><Plus size={18} />Nouveau paiement</button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="card p-4">
           <p className="text-xs text-slate-500 mb-1">Total encaissé</p>
-          <p className="text-2xl font-bold text-green-600">{totalRevenus.toLocaleString()} <span className="text-sm font-normal text-slate-400">FCFA</span></p>
+          <p className="text-2xl font-bold text-green-600">{totalRevenus.toLocaleString('fr-FR')} <span className="text-sm font-normal text-slate-400">FDJ</span></p>
         </div>
         <div className="card p-4">
           <p className="text-xs text-slate-500 mb-1">Total impayé</p>
-          <p className="text-2xl font-bold text-red-600">{totalImpayes.toLocaleString()} <span className="text-sm font-normal text-slate-400">FCFA</span></p>
+          <p className="text-2xl font-bold text-red-600">{totalImpayes.toLocaleString('fr-FR')} <span className="text-sm font-normal text-slate-400">FDJ</span></p>
         </div>
       </div>
 
@@ -146,8 +157,8 @@ export default function Paiements() {
                     <td className="table-cell hidden md:table-cell font-mono text-xs text-slate-500">{pai.reference}</td>
                     <td className="table-cell">
                       <div>
-                        <p className="font-semibold text-sm text-slate-900">{pai.montantPaye.toLocaleString()} <span className="text-xs font-normal text-slate-400">FCFA</span></p>
-                        {pai.montant !== pai.montantPaye && <p className="text-xs text-slate-400">/ {pai.montant.toLocaleString()}</p>}
+                        <p className="font-semibold text-sm text-slate-900">{pai.montantPaye.toLocaleString('fr-FR')} <span className="text-xs font-normal text-slate-400">FDJ</span></p>
+                        {pai.montant !== pai.montantPaye && <p className="text-xs text-slate-400">/ {pai.montant.toLocaleString('fr-FR')}</p>}
                       </div>
                     </td>
                     <td className="table-cell hidden sm:table-cell text-slate-500 text-sm">{pai.mois} {pai.annee}</td>
@@ -187,7 +198,7 @@ export default function Paiements() {
                           type="button"
                           className="w-full text-left px-3 py-2 hover:bg-slate-50 text-sm"
                           onClick={() => {
-                            document.querySelector('[name=etudiantId]')?.setAttribute('value', e.id);
+                            setValue('etudiantId', e.id, { shouldValidate: true }); // (avant : modification du DOM ignorée par le formulaire)
                             setSearchEtu(`${e.nom} ${e.prenom} (${e.matricule})`);
                             setEtudiants([]);
                           }}
@@ -198,7 +209,8 @@ export default function Paiements() {
                     </div>
                   )}
                 </div>
-                <input {...register('etudiantId', { required: 'Requis' })} type="hidden" />
+                <input {...register('etudiantId', { required: 'Choisissez un étudiant dans la liste' })} type="hidden" />
+                {errors.etudiantId && <p className="text-red-500 text-xs mt-1">{errors.etudiantId.message}</p>}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -237,7 +249,7 @@ export default function Paiements() {
             <label className="block text-sm font-medium text-slate-700 mb-1">Type de paiement</label>
             <select {...register('typePaiement')} className="input-field">
               <option value="">Sélectionner...</option>
-              {TYPE_PAI.map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
+              {TYPE_PAI.map(t => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
             </select>
           </div>
           <div>

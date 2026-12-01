@@ -18,7 +18,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      if (window.location.pathname !== '/login') {
+      if (!['/login', '/'].includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }
@@ -70,7 +70,15 @@ export const etudiantAPI = {
   getById: (id) => api.get(`/etudiants/${id}`),
   create: (data) => api.post('/etudiants', data),
   update: (id, data) => api.put(`/etudiants/${id}`, data),
-  remove: (id) => api.delete(`/etudiants/${id}`)
+  remove: (id) => api.delete(`/etudiants/${id}`),
+  createCompte: (id, data) => api.post(`/etudiants/${id}/compte`, data),
+  modeleImport: () => api.get('/etudiants/import/modele', { responseType: 'blob' }),
+  importer: (file, mode) => {
+    const form = new FormData();
+    form.append('fichier', file);
+    return api.post('/etudiants/import', form, { params: { mode }, headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300000 });
+  },
+  exporter: (params) => api.get('/etudiants/export', { params, responseType: 'blob', timeout: 120000 })
 };
 
 export const noteAPI = {
@@ -80,7 +88,13 @@ export const noteAPI = {
   create: (data) => api.post('/notes', data),
   createBulk: (data) => api.post('/notes/bulk', data),
   update: (id, data) => api.put(`/notes/${id}`, data),
-  remove: (id) => api.delete(`/notes/${id}`)
+  remove: (id) => api.delete(`/notes/${id}`),
+  modeleImport: (params) => api.get('/notes/import/modele', { params, responseType: 'blob' }),
+  importer: (file, params) => {
+    const form = new FormData();
+    form.append('fichier', file);
+    return api.post('/notes/import', form, { params, headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 });
+  }
 };
 
 export const absenceAPI = {
@@ -97,7 +111,8 @@ export const paiementAPI = {
   getById: (id) => api.get(`/paiements/${id}`),
   create: (data) => api.post('/paiements', data),
   update: (id, data) => api.put(`/paiements/${id}`, data),
-  remove: (id) => api.delete(`/paiements/${id}`)
+  remove: (id) => api.delete(`/paiements/${id}`),
+  exporter: (params) => api.get('/paiements/export', { params, responseType: 'blob', timeout: 120000 })
 };
 
 export const statsAPI = {
@@ -111,7 +126,50 @@ export const pdfAPI = {
   getBulletin: (etudiantId, params) =>
     api.get(`/pdf/bulletin/${etudiantId}`, { params, responseType: 'blob' }),
   getRecu: (paiementId) =>
-    api.get(`/pdf/recu/${paiementId}`, { responseType: 'blob' })
+    api.get(`/pdf/recu/${paiementId}`, { responseType: 'blob' }),
+  getAttestation: (etudiantId, type) =>
+    api.get(`/pdf/attestation/${etudiantId}`, { params: { type }, responseType: 'blob' })
 };
+
+export const requeteAPI = {
+  getAll: (params) => api.get('/requetes', { params }),
+  create: (data) => api.post('/requetes', data),
+  traiter: (id, data) => api.patch(`/requetes/${id}`, data)
+};
+
+export const videoAPI = {
+  getAll: (params) => api.get('/videos', { params }),
+  create: (data) => api.post('/videos', data),
+  update: (id, data) => api.put(`/videos/${id}`, data),
+  remove: (id) => api.delete(`/videos/${id}`),
+  lecture: (id) => api.get(`/videos/${id}/lecture`),
+  progression: (id, progression) => api.post(`/videos/${id}/progression`, { progression }),
+  stats: (id) => api.get(`/videos/${id}/stats`),
+  uploadUrl: (data) => api.post('/videos/upload-url', data),
+  /** Envoi d'un fichier : direct vers Cloud Storage (prod) ou via l'API (dev), avec progression. */
+  envoyerFichier: async (file, onProgress) => {
+    const cible = await api.post('/videos/upload-url', { contentType: file.type, taille: file.size });
+    if (cible.mode === 'gcs') {
+      await axios.put(cible.uploadUrl, file, {
+        headers: { 'Content-Type': file.type },
+        onUploadProgress: (e) => onProgress?.(Math.round((e.loaded / e.total) * 100))
+      });
+    } else {
+      const form = new FormData();
+      form.append('fichier', file);
+      await api.post('/videos/upload', form, {
+        params: { objectName: cible.objectName },
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 0,
+        onUploadProgress: (e) => onProgress?.(Math.round((e.loaded / e.total) * 100))
+      });
+    }
+    return cible.objectName;
+  }
+};
+
+export const portailAPI = { getDossier: () => api.get('/portail/dossier') };
+export const alerteAPI = { getAll: (params) => api.get('/alertes', { params }) };
+export const assistantAPI = { chat: (messages, page) => api.post('/assistant/chat', { messages, page }, { timeout: 90000 }) };
 
 export default api;

@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { ClipboardList, Save, Search } from 'lucide-react';
+import { ClipboardList, Save, Search, FileSpreadsheet } from 'lucide-react';
+import NotesImportModal from '../../components/etudiants/NotesImportModal';
 import { noteAPI, etudiantAPI, matiereAPI, filiereAPI } from '../../services/api';
 import { Spinner } from '../../components/ui/Loader';
 import EmptyState from '../../components/ui/EmptyState';
 import toast from 'react-hot-toast';
 import { getAppreciation } from '../../utils/helpers';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Notes() {
+  const { user } = useAuth();
   const [filieres, setFilieres] = useState([]);
   const [matieres, setMatieres] = useState([]);
   const [etudiants, setEtudiants] = useState([]);
@@ -20,11 +23,16 @@ export default function Notes() {
   const [niveaux, setNiveaux] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([filiereAPI.getAll(), matiereAPI.getAll()]).then(([fils, mats]) => {
       setFilieres(fils);
-      setMatieres(mats);
+      // un enseignant ne voit que ses matières (l'API refuse les autres)
+      const mesIds = user?.professeur?.matieres?.map((x) => x.matiereId);
+      const visibles = user?.role === 'PROFESSEUR' ? mats.filter((m) => mesIds?.includes(m.id)) : mats;
+      setMatieres(visibles);
+      if (user?.role === 'PROFESSEUR') setFilieres((f) => f.filter((fi) => visibles.some((m) => m.filiereId === fi.id)));
     });
   }, []);
 
@@ -140,10 +148,15 @@ export default function Notes() {
               <h2 className="section-title">{etudiants.length} étudiant(s)</h2>
               <p className="text-xs text-slate-400">Notes sur 20</p>
             </div>
-            <button onClick={handleSave} disabled={saving} className="btn-primary">
-              {saving ? <Spinner size={16} className="text-white" /> : <Save size={16} />}
-              {saving ? 'Enregistrement...' : 'Enregistrer tout'}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => selectedMatiere ? setImportOpen(true) : toast.error('Sélectionnez une matière')} className="btn-secondary">
+                <FileSpreadsheet size={16} /> Importer (Excel)
+              </button>
+              <button onClick={handleSave} disabled={saving} className="btn-primary">
+                {saving ? <Spinner size={16} className="text-white" /> : <Save size={16} />}
+                {saving ? 'Enregistrement...' : 'Enregistrer tout'}
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -200,6 +213,14 @@ export default function Notes() {
           </div>
         </div>
       )}
+      <NotesImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        matiere={matieres.find((m) => m.id === selectedMatiere)}
+        niveauId={selectedNiveau}
+        periode={periode}
+        annee={annee}
+      />
     </div>
   );
 }
