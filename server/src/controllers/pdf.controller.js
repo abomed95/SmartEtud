@@ -1,3 +1,4 @@
+const path = require('path');
 const PDFDocument = require('pdfkit');
 const prisma = require('../utils/prisma');
 const { appName } = require('../config/env');
@@ -6,8 +7,9 @@ const { ah, HttpError, loadEtudiantForUser } = require('../utils/scope');
 const { buildBulletin } = require('./note.controller');
 const { loadPaiement } = require('./paiement.controller');
 
-const BLEU = '#0A6ED1';     // bleu « lagon » (drapeau de Djibouti)
-const VERT = '#12AD2B';     // vert du drapeau
+const BLEU = '#5B2A86';     // violet CASAF (titres)
+const VERT = '#2E9E44';     // vert du logo
+const LOGO = path.resolve(__dirname, '../assets/casaf-logo.png');
 const GRIS = '#6E6E73';
 
 const safeName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, '_');
@@ -15,11 +17,13 @@ const safeName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, '_');
 /** En-tête commun : bandeau bleu/vert + nom établissement. */
 const entete = (doc, etabNom, titre) => {
   const w = doc.page.width;
-  doc.rect(0, 0, w * 0.62, 8).fill(BLEU);
-  doc.rect(w * 0.62, 0, w * 0.38, 8).fill(VERT);
-  doc.moveDown(1.2);
+  doc.rect(0, 0, w * 0.62, 6).fill('#1E73BE');
+  doc.rect(w * 0.62, 0, w * 0.38, 6).fill(VERT);
+  const lw = 120;
+  doc.image(LOGO, (w - lw) / 2, 18, { width: lw });
+  doc.y = 18 + lw * (420 / 960) + 4;
   doc.fillColor('#1D1D1F').font('Helvetica-Bold').fontSize(16).text(etabNom || appName, { align: 'center' });
-  doc.font('Helvetica').fontSize(9).fillColor(GRIS).text(`${appName} · République de Djibouti`, { align: 'center' });
+  doc.font('Helvetica').fontSize(9).fillColor(GRIS).text('Centre d\'Action Sociale et d\'Autonomisation des Femmes · Ali-Sabieh · République de Djibouti', { align: 'center' });
   doc.moveDown(0.8);
   doc.fillColor(BLEU).font('Helvetica-Bold').fontSize(13).text(titre, { align: 'center', characterSpacing: 1 });
   doc.moveDown(1);
@@ -155,12 +159,12 @@ const generateAttestation = ah(async (req, res) => {
     { align: 'center' }
   );
   doc.moveDown().fillColor('#1D1D1F').fontSize(11).text(
-    `est régulièrement inscrit(e) pour l'année académique ${anneeScolaire} en filière « ${etudiant.filiere?.nom || '—'} »` +
+    `est régulièrement inscrit(e) pour l'année de formation ${anneeScolaire} en filière « ${etudiant.filiere?.nom || '—'} »` +
     `${etudiant.niveau ? `, niveau « ${etudiant.niveau.nom} »` : ''}.`,
     { align: 'justify' }
   );
   doc.moveDown().text('En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.', { align: 'justify' });
-  doc.moveDown(3).text(`Fait à Djibouti, le ${new Date().toLocaleDateString('fr-FR')}`, { align: 'right' });
+  doc.moveDown(3).text(`Fait à Ali-Sabieh, le ${new Date().toLocaleDateString('fr-FR')}`, { align: 'right' });
   doc.moveDown().font('Helvetica-Bold').text('La Direction', { align: 'right' });
   piedDePage(doc, numero);
   doc.end();

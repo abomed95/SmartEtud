@@ -28,23 +28,23 @@ const login = async (email, password) => {
 before(async () => {
   server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
-  tokens.admin = await login('admin@aqoon.dj', 'Admin@2025!');
-  tokens.dir = await login('directeur@unefd.dj', 'Directeur@2025!');
-  tokens.dirArta = await login('directeur.arta@unefd.dj', 'Directeur@2025!');
-  tokens.sec = await login('secretariat@unefd.dj', 'Secret@2025!');
-  tokens.prof = await login('ahmed.ibrahim@unefd.dj', 'Prof@2025!');
-  tokens.etu = await login('etudiant@unefd.dj', 'Etudiant@2025!');
-  tokens.etu2 = await login('ibrahim.o@unefd.dj', 'Etudiant@2025!');
+  tokens.admin = await login('admin@casaf.dj', 'Admin@2025!');
+  tokens.dir = await login('directeur@casaf.dj', 'Directeur@2025!');
+  tokens.dirArta = await login('directeur.partenaire@casaf.dj', 'Directeur@2025!');
+  tokens.sec = await login('secretariat@casaf.dj', 'Secret@2025!');
+  tokens.prof = await login('ahmed.ibrahim@casaf.dj', 'Prof@2025!');
+  tokens.etu = await login('etudiant@casaf.dj', 'Etudiant@2025!');
+  tokens.etu2 = await login('kadra.o@casaf.dj', 'Etudiant@2025!');
 });
 after(async () => { server.close(); await prisma.$disconnect(); });
 
 test('connexion refusée avec un mauvais mot de passe', async () => {
-  const r = await call('POST', '/api/auth/login', { body: { email: 'directeur@unefd.dj', password: 'faux' } });
+  const r = await call('POST', '/api/auth/login', { body: { email: 'directeur@casaf.dj', password: 'faux' } });
   assert.equal(r.status, 401);
 });
 
 test('IDOR : un directeur ne lit pas un étudiant d\'un autre établissement', async () => {
-  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'UNEFD251001' } });
+  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'CASAF251001' } });
   assert.equal((await call('GET', `/api/etudiants/${etu.id}`, { token: tokens.dirArta })).status, 404);
   assert.equal((await call('GET', `/api/notes/bulletin/${etu.id}`, { token: tokens.dirArta })).status, 404);
   assert.equal((await call('GET', `/api/pdf/bulletin/${etu.id}`, { token: tokens.dirArta })).status, 404);
@@ -52,29 +52,29 @@ test('IDOR : un directeur ne lit pas un étudiant d\'un autre établissement', a
 });
 
 test('un directeur ne peut pas réinitialiser le mot de passe du super admin', async () => {
-  const admin = await prisma.user.findUnique({ where: { email: 'admin@aqoon.dj' } });
+  const admin = await prisma.user.findUnique({ where: { email: 'admin@casaf.dj' } });
   const r = await call('PATCH', `/api/users/${admin.id}/reset-password`, { token: tokens.dir, body: { newPassword: 'Pirate1234!' } });
   assert.ok([403, 404].includes(r.status), `statut ${r.status}`);
 });
 
 test('un étudiant ne voit que son propre dossier', async () => {
-  const autre = await prisma.etudiant.findFirst({ where: { matricule: 'UNEFD251002' } });
+  const autre = await prisma.etudiant.findFirst({ where: { matricule: 'CASAF251002' } });
   assert.equal((await call('GET', `/api/etudiants/${autre.id}`, { token: tokens.etu })).status, 404);
   assert.equal((await call('GET', '/api/etudiants', { token: tokens.etu })).status, 403);
   const abs = await call('GET', '/api/absences', { token: tokens.etu });
-  const moi = await prisma.etudiant.findUnique({ where: { matricule: 'UNEFD251001' } });
+  const moi = await prisma.etudiant.findUnique({ where: { matricule: 'CASAF251001' } });
   assert.ok(abs.data.every((a) => a.etudiantId === moi.id));
 });
 
 test('un professeur ne note que ses matières', async () => {
-  const mat = await prisma.matiere.findFirst({ where: { nom: 'Réseaux & Sécurité' } });
-  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'UNEFD251001' } });
+  const mat = await prisma.matiere.findFirst({ where: { nom: 'Bureautique (Word, Excel)' } });
+  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'CASAF251001' } });
   const r = await call('POST', '/api/notes', { token: tokens.prof, body: { etudiantId: etu.id, matiereId: mat.id, valeur: 12 } });
   assert.equal(r.status, 403);
 });
 
 test('paiement : montantPaye = 0 n\'est plus interprété comme payé', async () => {
-  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'UNEFD251002' } });
+  const etu = await prisma.etudiant.findFirst({ where: { matricule: 'CASAF251002' } });
   const r = await call('POST', '/api/paiements', { token: tokens.sec, body: { etudiantId: etu.id, montant: 5000, montantPaye: 0 } });
   assert.equal(r.status, 201);
   assert.equal(r.data.paiement.statut, 'IMPAYE');
@@ -92,7 +92,7 @@ test('portail étudiant : dossier complet + score de risque', async () => {
 test('requête → traitement → attestation PDF', async () => {
   const c = await call('POST', '/api/requetes', { token: tokens.etu2, body: { type: 'ATTESTATION_INSCRIPTION', objet: 'Test automatique' } });
   assert.equal(c.status, 201);
-  const moi = await prisma.etudiant.findFirst({ where: { matricule: 'UNEFD251003' } });
+  const moi = await prisma.etudiant.findFirst({ where: { matricule: 'CASAF251003' } });
   assert.equal((await call('GET', `/api/pdf/attestation/${moi.id}`, { token: tokens.etu2 })).status, 403);
   assert.equal((await call('PATCH', `/api/requetes/${c.data.requete.id}`, { token: tokens.dirArta, body: { statut: 'TRAITEE' } })).status, 404);
   assert.equal((await call('PATCH', `/api/requetes/${c.data.requete.id}`, { token: tokens.sec, body: { statut: 'TRAITEE', reponse: 'OK' } })).status, 200);

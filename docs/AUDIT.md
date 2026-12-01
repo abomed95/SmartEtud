@@ -1,4 +1,4 @@
-# Audit général — Aqoon UNEFD (ex-SmartEdu ERP)
+# Audit général — CASAF (ex-SmartEdu ERP, ex-Aqoon UNEFD)
 
 Date : 26 novembre 2026 · Périmètre : API Node/Express, schéma Prisma, frontend React, dépendances, déploiement.
 

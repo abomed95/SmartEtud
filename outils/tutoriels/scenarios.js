@@ -3,28 +3,28 @@ async function directeur(s) {
   const p = s.page;
   await p.goto(`${process.env.BASE_URL}/login`);
   await s.card('Espace Direction', 'Tutoriel — l\'essentiel à savoir', [
-    '1. Créer une filière (ex. Cuisine)', '2. Ajouter ses matières', '3. Ajouter un enseignant',
+    '1. Créer une filière (ex. Coiffure)', '2. Ajouter ses matières', '3. Ajouter un enseignant',
     '4. Inscrire un étudiant et créer son accès', '5. Suivre les alertes et les bulletins']);
   await s.wait(5500); await s.hideCard();
 
   await s.step('Connexion');
   await s.say('Connectez-vous avec l\'email et le mot de passe fournis par l\'administrateur.', 600);
-  await s.login('directeur@unefd.dj', 'Directeur@2025!');
+  await s.login('directeur@casaf.dj', 'Directeur@2025!');
   await s.step('Tableau de bord');
   await s.say('Le tableau de bord résume les effectifs, les encaissements et les impayés de votre établissement.', 3800);
 
   // 1. Filière
   await s.step('Étape 1 · Créer une filière');
-  await s.say('Commençons par créer une nouvelle filière : Cuisine & Restauration.', 1500);
+  await s.say('Commençons par créer une nouvelle filière : Coiffure & Esthétique.', 1500);
   await s.menu('Filières');
   await s.click(p.getByRole('button', { name: /Nouvelle filière/ }), 900);
   const d1 = s.dialog();
-  await s.type(d1.locator('input[name=nom]'), 'Cuisine & Restauration');
-  await s.type(d1.locator('textarea[name=description]'), 'Art culinaire, hygiène et gestion de restaurant');
+  await s.type(d1.locator('input[name=nom]'), 'Coiffure & Esthétique');
+  await s.type(d1.locator('textarea[name=description]'), 'Coiffure, soins esthétiques et gestion de salon');
   await s.type(d1.locator('input[name=duree]'), '24');
-  await s.say('Indiquez les niveaux de la formation (ici Licence 1 et Licence 2).', 800);
-  await s.type(d1.locator('input[name="niveaux.0.nom"]'), 'Licence 1');
-  await s.type(d1.locator('input[name="niveaux.1.nom"]'), 'Licence 2');
+  await s.say('Indiquez les niveaux de la formation (ici Niveau 1 et Niveau 2).', 800);
+  await s.type(d1.locator('input[name="niveaux.0.nom"]'), 'Niveau 1');
+  await s.type(d1.locator('input[name="niveaux.1.nom"]'), 'Niveau 2');
   await s.click(d1.locator('button[type=submit]'), 2000);
   await s.say('La filière est créée. Elle apparaît dans la liste.', 2200);
 
@@ -34,8 +34,8 @@ async function directeur(s) {
   await s.menu('Matières');
   await s.click(p.getByRole('button', { name: /Ajouter une matière/ }), 900);
   const d2 = s.dialog();
-  await s.type(d2.locator('input[name=nom]'), 'Techniques culinaires');
-  await s.select(d2.locator('select[name=filiereId]'), 'Cuisine & Restauration');
+  await s.type(d2.locator('input[name=nom]'), 'Techniques de coiffure');
+  await s.select(d2.locator('select[name=filiereId]'), 'Coiffure & Esthétique');
   await s.type(d2.locator('input[name=coefficient]'), '3');
   await s.type(d2.locator('input[name=heuresTotal]'), '120');
   await s.say('Le coefficient sert au calcul automatique de la moyenne générale.', 1800);
@@ -49,11 +49,11 @@ async function directeur(s) {
   const d3 = s.dialog();
   await s.type(d3.locator('input[name=nom]'), 'Waberi');
   await s.type(d3.locator('input[name=prenom]'), 'Fatouma');
-  await s.type(d3.locator('input[name=email]'), 'fatouma.waberi@unefd.dj');
-  await s.type(d3.locator('input[name=specialite]'), 'Chef cuisinière');
-  await s.type(d3.locator('input[name=password]'), 'Cuisine@2025!');
+  await s.type(d3.locator('input[name=email]'), 'fatouma.waberi@casaf.dj');
+  await s.type(d3.locator('input[name=specialite]'), 'Coiffeuse professionnelle');
+  await s.type(d3.locator('input[name=password]'), 'Coiffure@2025!');
   await s.say('Sélectionnez les matières qu\'il enseignera : il ne pourra noter que celles-ci.', 800);
-  await s.click(d3.getByRole('button', { name: 'Techniques culinaires' }), 900);
+  await s.click(d3.getByRole('button', { name: 'Techniques de coiffure' }), 900);
   await s.click(d3.locator('button[type=submit]'), 2000);
   await s.say('Transmettez-lui son email et son mot de passe : il le changera à la première connexion.', 2800);
 
@@ -67,13 +67,13 @@ async function directeur(s) {
   await s.type(d4.locator('input[name=prenom]'), 'Ayan');
   await s.type(d4.locator('input[name=telephone]'), '+253 77 55 12 34');
   await s.select(d4.locator('select[name=sexe]'), 'Féminin');
-  await s.select(d4.locator('select[name=filiereId]'), 'Cuisine & Restauration');
-  await s.select(d4.locator('select[name=niveauId]'), 'Licence 1');
+  await s.select(d4.locator('select[name=filiereId]'), 'Coiffure & Esthétique');
+  await s.select(d4.locator('select[name=niveauId]'), 'Niveau 1');
   await s.click(d4.locator('button[type=submit]'), 2000);
   await s.say('Le matricule est généré automatiquement. Créons maintenant son accès au portail étudiant.', 1500);
   await s.click(p.locator('tr', { hasText: 'Moussa Ayan' }).getByTitle('Créer l\'accès portail'), 900);
   const d5 = s.dialog();
-  await s.type(d5.locator('input[type=email]'), 'ayan.moussa@unefd.dj');
+  await s.type(d5.locator('input[type=email]'), 'ayan.moussa@casaf.dj');
   await s.click(d5.getByRole('button', { name: /Créer l'accès/ }), 1500);
   await s.say('Un mot de passe temporaire est généré : copiez-le et remettez-le à l\'étudiant.', 3500);
   await s.click(s.dialog().getByRole('button', { name: 'Fermer' }), 900);
@@ -92,7 +92,7 @@ async function directeur(s) {
   await s.step('');
   await s.say('Une question ? Le bouton « Demander à l\'IA » est disponible sur chaque écran.', 3000);
   await s.say('', 0);
-  await s.card('Vous êtes prêt !', 'Espace Direction — Aqoon UNEFD', ['Filières · Matières · Enseignants · Étudiants', 'Alertes · Bulletins · Paiements']);
+  await s.card('Vous êtes prêt !', 'Espace Direction — CASAF', ['Filières · Matières · Enseignants · Étudiants', 'Alertes · Bulletins · Paiements']);
   await s.wait(4000);
 }
 
@@ -105,7 +105,7 @@ async function secretaire(s) {
   await s.wait(5500); await s.hideCard();
 
   await s.step('Connexion');
-  await s.login('secretariat@unefd.dj', 'Secret@2025!');
+  await s.login('secretariat@casaf.dj', 'Secret@2025!');
   await s.say('Votre accueil affiche les paiements du jour, les absents et les impayés.', 3500);
 
   await s.step('Étape 1 · Traiter une requête');
@@ -150,7 +150,7 @@ async function secretaire(s) {
 
   await s.step('');
   await s.say('', 0);
-  await s.card('Vous êtes prêt !', 'Espace Secrétariat — Aqoon UNEFD', ['Requêtes · Paiements · Reçus', 'Étudiants · Assiduité · Alertes']);
+  await s.card('Vous êtes prêt !', 'Espace Secrétariat — CASAF', ['Requêtes · Paiements · Reçus', 'Étudiants · Assiduité · Alertes']);
   await s.wait(4000);
 }
 
@@ -162,16 +162,16 @@ async function professeur(s) {
   await s.wait(5500); await s.hideCard();
 
   await s.step('Connexion');
-  await s.login('ahmed.ibrahim@unefd.dj', 'Prof@2025!');
+  await s.login('ahmed.ibrahim@casaf.dj', 'Prof@2025!');
   await s.say('Votre accueil présente vos matières et la moyenne de vos classes.', 3200);
 
   await s.step('Étape 1 · Saisir les notes');
   await s.menu('Notes');
   await s.say('Choisissez la filière, le niveau, puis la matière évaluée.', 600);
   const sel = p.locator('main select');
-  await s.select(sel.nth(0), 'Informatique & Réseaux', 1200);
-  await s.select(sel.nth(1), 'Licence 1', 900);
-  await s.select(sel.nth(2), 'Développement Web', 1200);
+  await s.select(sel.nth(0), 'Informatique & Bureautique', 1200);
+  await s.select(sel.nth(1), 'Niveau 1', 900);
+  await s.select(sel.nth(2), 'Création de sites web', 1200);
   await s.say('Saisissez chaque note sur 20 : la couleur indique au-dessus ou en dessous de la moyenne.', 600);
   const notes = ['14.5', '11', '8', '16', '9.5', '17.25'];
   const inputs = p.locator('main input[type=number]');
@@ -182,9 +182,9 @@ async function professeur(s) {
   await s.step('Étape 2 · Faire l\'appel');
   await s.menu('Appel');
   const sel2 = p.locator('main select');
-  await s.select(sel2.nth(0), 'Informatique & Réseaux', 1200);
-  await s.select(sel2.nth(1), 'Licence 1', 900);
-  await s.select(sel2.nth(2), 'Développement Web', 1200);
+  await s.select(sel2.nth(0), 'Informatique & Bureautique', 1200);
+  await s.select(sel2.nth(1), 'Niveau 1', 900);
+  await s.select(sel2.nth(2), 'Création de sites web', 1200);
   await s.say('Marquez tout le monde présent, puis signalez les absents et les retards.', 600);
   await s.click(p.getByRole('button', { name: /Tous présents/ }), 900);
   await s.click(p.getByRole('button', { name: /Absent/ }).nth(2), 800);
@@ -199,8 +199,8 @@ async function professeur(s) {
   await s.type(d.locator('input[name=titre]'), 'SQL — révisions avant l\'examen');
   await s.say('Collez un lien YouTube : une vidéo « non répertoriée » reste privée et ne coûte rien.', 600);
   await s.type(d.locator('input[name=url]'), 'https://www.youtube.com/watch?v=HXV3zeQKqGY');
-  await s.select(d.locator('select[name=filiereId]'), 'Informatique & Réseaux');
-  await s.select(d.locator('select[name=matiereId]'), 'Bases de Données');
+  await s.select(d.locator('select[name=filiereId]'), 'Informatique & Bureautique');
+  await s.select(d.locator('select[name=matiereId]'), 'Bases de données');
   await s.type(d.locator('textarea[name=description]'), 'Jointures, agrégations et exercices corrigés.');
   await s.click(d.getByRole('button', { name: /^Publier$/ }), 2200);
   await s.say('La vidéo est visible par les étudiants de la filière, qui suivent leur progression.', 3000);
@@ -211,7 +211,7 @@ async function professeur(s) {
 
   await s.step('');
   await s.say('', 0);
-  await s.card('Vous êtes prêt !', 'Espace Enseignant — Aqoon UNEFD', ['Notes · Appel · Cours vidéo · Alertes']);
+  await s.card('Vous êtes prêt !', 'Espace Enseignant — CASAF', ['Notes · Appel · Cours vidéo · Alertes']);
   await s.wait(4000);
 }
 
@@ -225,7 +225,7 @@ async function etudiant(s) {
 
   await s.step('Connexion');
   await s.say('Utilisez l\'email et le mot de passe remis par le secrétariat.', 600);
-  await s.login('etudiant@unefd.dj', 'Etudiant@2025!');
+  await s.login('etudiant@casaf.dj', 'Etudiant@2025!');
 
   await s.step('Étape 1 · Ma moyenne');
   await s.say('L\'anneau affiche votre moyenne générale : vert au-dessus de 12, orange vers 10, rouge en dessous.', 4000);
@@ -271,7 +271,7 @@ async function etudiant(s) {
 
   await s.step('');
   await s.say('', 0);
-  await s.card('Bonne année universitaire !', 'Espace Étudiant — Aqoon UNEFD', ['Notes · Cours vidéo · Requêtes · Assistant IA']);
+  await s.card('Bonne formation !', 'Espace Étudiant — CASAF', ['Notes · Cours vidéo · Requêtes · Assistant IA']);
   await s.wait(4000);
 }
 

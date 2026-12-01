@@ -1,4 +1,4 @@
-// Données de démonstration — Aqoon UNEFD.
+// Données de démonstration — CASAF (Centre d'Action Sociale et d'Autonomisation des Femmes, Ali-Sabieh).
 // ⚠️ Ce script EFFACE toute la base. Il refuse de s'exécuter en production sauf ALLOW_SEED=true.
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 const { PrismaClient } = require('@prisma/client');
@@ -18,7 +18,7 @@ const between = (a, b) => Math.round((a + rand() * (b - a)) * 4) / 4; // notes a
 const daysAgo = (n) => new Date(Date.now() - n * 86400000);
 
 async function main() {
-  console.log('🌱 Initialisation de la base Aqoon UNEFD…');
+  console.log('🌱 Initialisation de la base CASAF…');
   await prisma.$transaction([
     prisma.videoVue.deleteMany(), prisma.video.deleteMany(), prisma.requete.deleteMany(),
     prisma.professeurMatiere.deleteMany(), prisma.professeur.deleteMany(),
@@ -32,34 +32,35 @@ async function main() {
     ['Admin@2025!', 'Directeur@2025!', 'Secret@2025!', 'Prof@2025!', 'Etudiant@2025!'].map(hash)
   );
 
-  await prisma.user.create({ data: { nom: 'Administrateur', prenom: 'Plateforme', email: 'admin@aqoon.dj', password: pAdmin, role: 'SUPER_ADMIN' } });
+  await prisma.user.create({ data: { nom: 'Administrateur', prenom: 'Plateforme', email: 'admin@casaf.dj', password: pAdmin, role: 'SUPER_ADMIN' } });
 
-  const unefd = await prisma.etablissement.create({
-    data: { nom: 'UNEFD — Campus de Djibouti', adresse: 'Boulevard de la République, Djibouti-Ville', telephone: '+253 21 35 00 00', email: 'contact@unefd.dj' }
+  const centre = await prisma.etablissement.create({
+    data: { nom: 'CASAF — Ali-Sabieh', adresse: 'Ali-Sabieh, Djibouti', telephone: '+253 77 60 19 58 / +253 27 42 76 86', email: 'contact@casaf.dj' }
   });
+  // second centre fictif : sert à vérifier l'étanchéité entre établissements
   const arta = await prisma.etablissement.create({
-    data: { nom: 'UNEFD — Antenne d\'Arta', adresse: 'Arta, Djibouti', telephone: '+253 21 42 00 00', email: 'arta@unefd.dj' }
+    data: { nom: 'Centre partenaire (démonstration)', adresse: 'Djibouti', telephone: '+253 21 00 00 00', email: 'partenaire@casaf.dj' }
   });
 
-  await prisma.user.create({ data: { nom: 'Hassan', prenom: 'Ali', email: 'directeur@unefd.dj', telephone: '+253 77 10 00 01', password: pDir, role: 'DIRECTEUR', etablissementId: unefd.id } });
-  await prisma.user.create({ data: { nom: 'Omar', prenom: 'Fatouma', email: 'directeur.arta@unefd.dj', telephone: '+253 77 20 00 01', password: pDir, role: 'DIRECTEUR', etablissementId: arta.id } });
-  const secretaire = await prisma.user.create({ data: { nom: 'Mohamed', prenom: 'Khadija', email: 'secretariat@unefd.dj', telephone: '+253 77 10 00 02', password: pSec, role: 'SECRETAIRE', etablissementId: unefd.id } });
+  await prisma.user.create({ data: { nom: 'Hassan', prenom: 'Ali', email: 'directeur@casaf.dj', telephone: '+253 77 10 00 01', password: pDir, role: 'DIRECTEUR', etablissementId: centre.id } });
+  await prisma.user.create({ data: { nom: 'Omar', prenom: 'Fatouma', email: 'directeur.partenaire@casaf.dj', telephone: '+253 77 20 00 01', password: pDir, role: 'DIRECTEUR', etablissementId: arta.id } });
+  const secretaire = await prisma.user.create({ data: { nom: 'Mohamed', prenom: 'Khadija', email: 'secretariat@casaf.dj', telephone: '+253 77 10 00 02', password: pSec, role: 'SECRETAIRE', etablissementId: centre.id } });
 
-  // Filières adaptées au tissu économique djiboutien (port, logistique, numérique, énergie)
+  // Filières de formation professionnelle pour l'autonomisation des femmes
   const defs = [
-    { nom: 'Informatique & Réseaux', description: 'Développement web, systèmes et réseaux', duree: 24,
-      matieres: [['Développement Web', 3], ['Bases de Données', 2], ['Réseaux & Sécurité', 2], ['Mathématiques', 1.5], ['Anglais Technique', 1]] },
-    { nom: 'Logistique & Transport Portuaire', description: 'Gestion portuaire, transit et chaîne logistique', duree: 24,
-      matieres: [['Opérations Portuaires', 3], ['Transit & Douane', 2], ['Gestion de Stocks', 2], ['Statistiques', 1.5], ['Anglais Maritime', 1]] },
-    { nom: 'Énergies Renouvelables', description: 'Solaire, géothermie et électrotechnique', duree: 24,
-      matieres: [['Électrotechnique', 3], ['Énergie Solaire', 2], ['Géothermie', 2], ['Physique Appliquée', 1.5]] }
+    { nom: 'Informatique & Bureautique', description: 'Bureautique, internet et création de sites web', duree: 12,
+      matieres: [['Création de sites web', 3], ['Bases de données', 2], ['Bureautique (Word, Excel)', 2], ['Mathématiques appliquées', 1.5], ['Anglais', 1]] },
+    { nom: 'Couture & Stylisme', description: 'Coupe, couture, broderie et gestion d\'atelier', duree: 12,
+      matieres: [['Coupe & couture', 3], ['Patronage', 2], ['Broderie', 2], ['Gestion d\'atelier', 1.5], ['Français pratique', 1]] },
+    { nom: 'Cuisine & Pâtisserie', description: 'Techniques culinaires, hygiène et micro-entreprise', duree: 9,
+      matieres: [['Techniques culinaires', 3], ['Pâtisserie', 2], ['Hygiène alimentaire', 2], ['Gestion de micro-entreprise', 1.5]] }
   ];
 
   const filieres = [];
   for (const d of defs) {
-    const filiere = await prisma.filiere.create({ data: { nom: d.nom, description: d.description, duree: d.duree, etablissementId: unefd.id } });
+    const filiere = await prisma.filiere.create({ data: { nom: d.nom, description: d.description, duree: d.duree, etablissementId: centre.id } });
     const niveaux = [];
-    for (const [i, nom] of ['Licence 1', 'Licence 2', 'Licence 3'].entries()) {
+    for (const [i, nom] of ['Niveau 1', 'Niveau 2', 'Niveau 3'].entries()) {
       niveaux.push(await prisma.niveau.create({ data: { nom, ordre: i + 1, filiereId: filiere.id } }));
     }
     const matieres = [];
@@ -69,19 +70,19 @@ async function main() {
   const [info, logi] = filieres;
 
   const mkProf = async (nom, prenom, email, specialite, mats) => {
-    const user = await prisma.user.create({ data: { nom, prenom, email, password: pProf, role: 'PROFESSEUR', etablissementId: unefd.id } });
+    const user = await prisma.user.create({ data: { nom, prenom, email, password: pProf, role: 'PROFESSEUR', etablissementId: centre.id } });
     const prof = await prisma.professeur.create({ data: { userId: user.id, specialite } });
     for (const m of mats) await prisma.professeurMatiere.create({ data: { professeurId: prof.id, matiereId: m.id } });
     return user;
   };
-  const prof1 = await mkProf('Ibrahim', 'Ahmed', 'ahmed.ibrahim@unefd.dj', 'Développement & Bases de données', [info.matieres[0], info.matieres[1], info.matieres[3]]);
-  const prof2 = await mkProf('Abdourahman', 'Zahra', 'zahra.abdourahman@unefd.dj', 'Logistique portuaire', [logi.matieres[0], logi.matieres[1]]);
+  const prof1 = await mkProf('Ibrahim', 'Ahmed', 'ahmed.ibrahim@casaf.dj', 'Informatique & bureautique', [info.matieres[0], info.matieres[1], info.matieres[3]]);
+  const prof2 = await mkProf('Abdourahman', 'Zahra', 'zahra.abdourahman@casaf.dj', 'Couture & stylisme', [logi.matieres[0], logi.matieres[1]]);
 
-  // Étudiants : profil = niveau moyen visé (pour obtenir des alertes réalistes)
+  // Apprenantes : profil = niveau moyen visé (pour obtenir des alertes réalistes)
   const etus = [
-    ['Hassan', 'Hodan', 'F', info, 15], ['Ali', 'Mohamed', 'M', info, 12], ['Ougoureh', 'Ibrahim', 'M', info, 8],
-    ['Dirieh', 'Mariam', 'F', info, 14], ['Youssouf', 'Abdi', 'M', info, 9.5], ['Omar', 'Safia', 'F', info, 16],
-    ['Guedi', 'Hassan', 'M', logi, 11], ['Abdillahi', 'Amina', 'F', logi, 13], ['Robleh', 'Houssein', 'M', logi, 7.5],
+    ['Hassan', 'Hodan', 'F', info, 15], ['Mohamed', 'Aïcha', 'F', info, 12], ['Ougoureh', 'Kadra', 'F', info, 8],
+    ['Dirieh', 'Mariam', 'F', info, 14], ['Youssouf', 'Asma', 'F', info, 9.5], ['Omar', 'Safia', 'F', info, 16],
+    ['Guedi', 'Fardoussa', 'F', logi, 11], ['Abdillahi', 'Amina', 'F', logi, 13], ['Robleh', 'Nasra', 'F', logi, 7.5],
     ['Elmi', 'Deka', 'F', logi, 12.5]
   ];
   const created = [];
@@ -89,18 +90,18 @@ async function main() {
     const etu = await prisma.etudiant.create({
       data: {
         nom, prenom, sexe, telephone: `+253 77 40 ${String(i).padStart(2, '0')} ${String(10 + i)}`,
-        matricule: `UNEFD25${String(1001 + i)}`, filiereId: f.filiere.id, niveauId: f.niveaux[0].id,
-        etablissementId: unefd.id, dateNaissance: new Date(2003 + (i % 4), i % 12, 5 + i)
+        matricule: `CASAF25${String(1001 + i)}`, filiereId: f.filiere.id, niveauId: f.niveaux[0].id,
+        etablissementId: centre.id, dateNaissance: new Date(2003 + (i % 4), i % 12, 5 + i)
       }
     });
     created.push({ etu, f, niveauVise });
   }
 
-  // Compte portail de démonstration (Hodan Hassan) + un étudiant en difficulté (Ibrahim Ougoureh)
-  const hodanUser = await prisma.user.create({ data: { nom: 'Hassan', prenom: 'Hodan', email: 'etudiant@unefd.dj', password: pEtu, role: 'ETUDIANT', etablissementId: unefd.id } });
-  await prisma.etudiant.update({ where: { id: created[0].etu.id }, data: { userId: hodanUser.id, email: 'etudiant@unefd.dj' } });
-  const ibrahimUser = await prisma.user.create({ data: { nom: 'Ougoureh', prenom: 'Ibrahim', email: 'ibrahim.o@unefd.dj', password: pEtu, role: 'ETUDIANT', etablissementId: unefd.id } });
-  await prisma.etudiant.update({ where: { id: created[2].etu.id }, data: { userId: ibrahimUser.id, email: 'ibrahim.o@unefd.dj' } });
+  // Compte portail de démonstration (Hodan Hassan) + une apprenante en difficulté (Kadra Ougoureh)
+  const hodanUser = await prisma.user.create({ data: { nom: 'Hassan', prenom: 'Hodan', email: 'etudiant@casaf.dj', password: pEtu, role: 'ETUDIANT', etablissementId: centre.id } });
+  await prisma.etudiant.update({ where: { id: created[0].etu.id }, data: { userId: hodanUser.id, email: 'etudiant@casaf.dj' } });
+  const kadraUser = await prisma.user.create({ data: { nom: 'Ougoureh', prenom: 'Kadra', email: 'kadra.o@casaf.dj', password: pEtu, role: 'ETUDIANT', etablissementId: centre.id } });
+  await prisma.etudiant.update({ where: { id: created[2].etu.id }, data: { userId: kadraUser.id, email: 'kadra.o@casaf.dj' } });
 
   // Notes sur 3 mois (semestre 1)
   const notes = [];
@@ -130,35 +131,35 @@ async function main() {
 
   // Frais de scolarité en francs Djibouti (FDJ)
   for (const [i, { etu, niveauVise }] of created.entries()) {
-    const montant = 90000;
-    const montantPaye = niveauVise < 10 ? 30000 : i % 4 === 3 ? 45000 : 90000;
+    const montant = 20000;
+    const montantPaye = niveauVise < 10 ? 5000 : i % 4 === 3 ? 10000 : 20000;
     await prisma.paiement.create({
       data: {
-        etudiantId: etu.id, etablissementId: unefd.id, montant, montantPaye,
+        etudiantId: etu.id, etablissementId: centre.id, montant, montantPaye,
         statut: montantPaye >= montant ? 'PAYE' : montantPaye > 0 ? 'PARTIEL' : 'IMPAYE',
-        typePaiement: i % 2 ? 'D-MONEY' : 'ESPÈCES', reference: `PAY-2025-${1000 + i}`,
+        typePaiement: i % 2 ? 'MOBILE_MONEY' : 'ESPECES', reference: `PAY-2025-${1000 + i}`,
         description: 'Frais de scolarité — Semestre 1', mois: 'Octobre', annee: '2025', datePaiement: daysAgo(40 - i)
       }
     });
   }
 
   // Requêtes
-  await prisma.requete.create({ data: { numero: 'REQ-2025-10001', type: 'ATTESTATION_INSCRIPTION', objet: 'Attestation pour dossier de bourse', statut: 'TRAITEE', reponse: 'Votre attestation est disponible au téléchargement.', traiteLe: daysAgo(5), traiteParId: secretaire.id, etudiantId: created[0].etu.id, etablissementId: unefd.id } });
-  await prisma.requete.create({ data: { numero: 'REQ-2025-10002', type: 'RECLAMATION_NOTE', objet: 'Réclamation note de Bases de Données', message: 'Je pense qu\'il y a une erreur de report sur le devoir 2.', etudiantId: created[0].etu.id, etablissementId: unefd.id } });
-  await prisma.requete.create({ data: { numero: 'REQ-2025-10003', type: 'CERTIFICAT_SCOLARITE', objet: 'Certificat pour la CNSS', etudiantId: created[2].etu.id, etablissementId: unefd.id } });
+  await prisma.requete.create({ data: { numero: 'REQ-2025-10001', type: 'ATTESTATION_INSCRIPTION', objet: 'Attestation pour dossier de bourse', statut: 'TRAITEE', reponse: 'Votre attestation est disponible au téléchargement.', traiteLe: daysAgo(5), traiteParId: secretaire.id, etudiantId: created[0].etu.id, etablissementId: centre.id } });
+  await prisma.requete.create({ data: { numero: 'REQ-2025-10002', type: 'RECLAMATION_NOTE', objet: 'Réclamation note de Bases de données', message: 'Je pense qu\'il y a une erreur de report sur le devoir 2.', etudiantId: created[0].etu.id, etablissementId: centre.id } });
+  await prisma.requete.create({ data: { numero: 'REQ-2025-10003', type: 'CERTIFICAT_SCOLARITE', objet: 'Certificat pour la CNSS', etudiantId: created[2].etu.id, etablissementId: centre.id } });
 
   // Vidéothèque (liens YouTube publics — à remplacer par vos propres cours)
-  await prisma.video.create({ data: { titre: 'Introduction au HTML et CSS', description: 'Les bases de la structure d\'une page web.', source: 'YOUTUBE', url: 'https://www.youtube.com/watch?v=qz0aGYrrlhU', dureeSecondes: 3600, etablissementId: unefd.id, filiereId: info.filiere.id, matiereId: info.matieres[0].id, auteurId: prof1.id } });
-  await prisma.video.create({ data: { titre: 'SQL pour débutants', description: 'Requêtes SELECT, jointures et agrégations.', source: 'YOUTUBE', url: 'https://www.youtube.com/watch?v=HXV3zeQKqGY', dureeSecondes: 15600, etablissementId: unefd.id, filiereId: info.filiere.id, matiereId: info.matieres[1].id, auteurId: prof1.id } });
+  await prisma.video.create({ data: { titre: 'Introduction au HTML et CSS', description: 'Les bases de la structure d\'une page web.', source: 'YOUTUBE', url: 'https://www.youtube.com/watch?v=qz0aGYrrlhU', dureeSecondes: 3600, etablissementId: centre.id, filiereId: info.filiere.id, matiereId: info.matieres[0].id, auteurId: prof1.id } });
+  await prisma.video.create({ data: { titre: 'SQL pour débutants', description: 'Requêtes SELECT, jointures et agrégations.', source: 'YOUTUBE', url: 'https://www.youtube.com/watch?v=HXV3zeQKqGY', dureeSecondes: 15600, etablissementId: centre.id, filiereId: info.filiere.id, matiereId: info.matieres[1].id, auteurId: prof1.id } });
 
   console.log('\n🎉 Base initialisée.\n');
   console.table([
-    { rôle: 'Super Admin', email: 'admin@aqoon.dj', motDePasse: 'Admin@2025!' },
-    { rôle: 'Directeur', email: 'directeur@unefd.dj', motDePasse: 'Directeur@2025!' },
-    { rôle: 'Secrétariat', email: 'secretariat@unefd.dj', motDePasse: 'Secret@2025!' },
-    { rôle: 'Professeur', email: 'ahmed.ibrahim@unefd.dj', motDePasse: 'Prof@2025!' },
-    { rôle: 'Étudiant', email: 'etudiant@unefd.dj', motDePasse: 'Etudiant@2025!' },
-    { rôle: 'Étudiant (à risque)', email: 'ibrahim.o@unefd.dj', motDePasse: 'Etudiant@2025!' }
+    { rôle: 'Super Admin', email: 'admin@casaf.dj', motDePasse: 'Admin@2025!' },
+    { rôle: 'Directeur', email: 'directeur@casaf.dj', motDePasse: 'Directeur@2025!' },
+    { rôle: 'Secrétariat', email: 'secretariat@casaf.dj', motDePasse: 'Secret@2025!' },
+    { rôle: 'Formateur', email: 'ahmed.ibrahim@casaf.dj', motDePasse: 'Prof@2025!' },
+    { rôle: 'Étudiant', email: 'etudiant@casaf.dj', motDePasse: 'Etudiant@2025!' },
+    { rôle: 'Apprenante (à risque)', email: 'kadra.o@casaf.dj', motDePasse: 'Etudiant@2025!' }
   ]);
 }
 

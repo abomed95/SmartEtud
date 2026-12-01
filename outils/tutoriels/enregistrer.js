@@ -25,7 +25,7 @@ const NOMS = {
       console.error(`✗ ${role} : ${e.message.split('\n')[0]}`);
     }
     const brut = await s.close();
-    const mp4 = path.join(OUT, `Aqoon-UNEFD-Tutoriel-${NOMS[role]}.mp4`);
+    const mp4 = path.join(OUT, `CASAF-Tutoriel-${NOMS[role]}.mp4`);
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', brut, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
       '-pix_fmt', 'yuv420p', '-r', '30', '-movflags', '+faststart', mp4]);
     fs.rmSync(brut);

@@ -49,7 +49,7 @@ steps:
           --region=${_REGION} --service-account=${_SA} --allow-unauthenticated \
           --add-cloudsql-instances=$PROJECT_ID:${_REGION}:${_SQL_INSTANCE} \
           --set-secrets=DATABASE_URL=aqoon-database-url:latest,JWT_SECRET=aqoon-jwt-secret:latest,ANTHROPIC_API_KEY=aqoon-anthropic-key:latest \
-          --set-env-vars=GCS_BUCKET=${_BUCKET},CLIENT_URL=${_CLIENT_URL},APP_NAME=Aqoon\ UNEFD,DEVISE=FDJ \
+          --set-env-vars=GCS_BUCKET=${_BUCKET},CLIENT_URL=${_CLIENT_URL},APP_NAME=CASAF,DEVISE=FDJ \
           --cpu=1 --memory=512Mi --concurrency=80 \
           --min-instances=0 --max-instances=10 --timeout=300 \
           --cpu-boost --execution-environment=gen2

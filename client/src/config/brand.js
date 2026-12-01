@@ -1,10 +1,9 @@
 // Identité de l'application — modifiable en un seul endroit.
-// « Aqoon » signifie « savoir / connaissance » en somali.
 export const BRAND = {
-  nom: 'Aqoon',
-  complet: 'Aqoon UNEFD',
-  organisation: 'UNEFD',
-  slogan: 'Le campus connecté de Djibouti',
+  nom: 'CASAF',
+  complet: 'CASAF',
+  slogan: 'Centre d\'Action Sociale et d\'Autonomisation des Femmes',
+  ville: 'Ali-Sabieh',
   pays: 'République de Djibouti',
   devise: 'FDJ',
   annee: new Date().getFullYear(),

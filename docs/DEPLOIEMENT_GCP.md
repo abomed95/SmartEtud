@@ -1,5 +1,7 @@
 # Déploiement sur Google Cloud
 
+> Les ressources techniques gardent le préfixe historique `aqoon-` (service `aqoon-unefd`, secrets, comptes de service, base `aqoon`) : les renommer créerait une nouvelle infrastructure. Ces noms ne sont jamais visibles des utilisatrices ; le nom affiché vient de `APP_NAME=CASAF`.
+
 ## Architecture
 
 ```

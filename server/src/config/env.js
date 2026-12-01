@@ -23,7 +23,7 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  appName: process.env.APP_NAME || 'Aqoon UNEFD',
+  appName: process.env.APP_NAME || 'CASAF',
   devise: process.env.DEVISE || 'FDJ',
   // Stockage des vidéos : bucket GCS en production, disque local en développement
   gcsBucket: process.env.GCS_BUCKET || '',

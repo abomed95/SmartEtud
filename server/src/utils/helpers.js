@@ -6,7 +6,7 @@ const randDigits = (n) => {
   return crypto.randomInt(max / 10, max).toString();
 };
 
-const generateMatricule = (prefix = 'UNEFD') => {
+const generateMatricule = (prefix = 'CASAF') => {
   const year = new Date().getFullYear().toString().slice(-2);
   return `${prefix}${year}${randDigits(5)}`;
 };

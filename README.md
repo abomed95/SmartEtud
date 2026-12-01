@@ -1,8 +1,6 @@
-# Aqoon UNEFD — le campus connecté de Djibouti
+# CASAF — Centre d'Action Sociale et d'Autonomisation des Femmes
 
-*« Aqoon » signifie « savoir » en somali.*
-
-Plateforme de gestion universitaire pour l'UNEFD : scolarité, notes, assiduité, paiements, requêtes administratives en ligne, cours vidéo et assistant IA.
+Plateforme de gestion du CASAF (Ali-Sabieh, Djibouti) : site public, inscriptions, notes, assiduité, paiements, requêtes administratives en ligne, cours vidéo et assistant IA.
 
 **Stack** : React 18 + Vite + Tailwind · Node.js 22 + Express · PostgreSQL + Prisma · Claude (Anthropic) · Google Cloud Run / Cloud SQL / Cloud Storage
 
@@ -36,12 +34,12 @@ Tests : `npm test` (tests d'intégration sur la base de démonstration).
 
 | Rôle | Email | Mot de passe |
 |------|-------|--------------|
-| Étudiant | etudiant@unefd.dj | Etudiant@2025! |
-| Étudiant (en difficulté) | ibrahim.o@unefd.dj | Etudiant@2025! |
-| Enseignant | ahmed.ibrahim@unefd.dj | Prof@2025! |
-| Secrétariat | secretariat@unefd.dj | Secret@2025! |
-| Direction | directeur@unefd.dj | Directeur@2025! |
-| Super Admin | admin@aqoon.dj | Admin@2025! |
+| Étudiant | etudiant@casaf.dj | Etudiant@2025! |
+| Apprenante (en difficulté) | kadra.o@casaf.dj | Etudiant@2025! |
+| Enseignant | ahmed.ibrahim@casaf.dj | Prof@2025! |
+| Secrétariat | secretariat@casaf.dj | Secret@2025! |
+| Direction | directeur@casaf.dj | Directeur@2025! |
+| Super Admin | admin@casaf.dj | Admin@2025! |
 
 ⚠️ Données fictives : ne jamais charger ce jeu de données en production.
 
@@ -71,4 +69,4 @@ PROJECT_ID=mon-projet ./deploy/gcp/deploy.sh    # à chaque version
 
 Le rapport d'audit (sécurité, bugs, dépendances) est dans [docs/AUDIT.md](docs/AUDIT.md).
 
-© UNEFD · République de Djibouti
+© CASAF · Ali-Sabieh · République de Djibouti

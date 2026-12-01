@@ -76,7 +76,7 @@ export default function AssistantButton() {
               <div className="flex items-center gap-3 px-4 py-3 material border-b border-separator/40">
                 <span className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-600 to-[#5856D6] flex items-center justify-center text-white"><Sparkles size={16} /></span>
                 <div className="flex-1">
-                  <p className="text-[15px] font-semibold text-slate-900">Assistant Aqoon</p>
+                  <p className="text-[15px] font-semibold text-slate-900">Assistant CASAF</p>
                   <p className="text-[11px] text-slate-400">Répond à partir de vos données</p>
                 </div>
                 {messages.length > 0 && <button onClick={() => setMessages([])} className="icon-btn" title="Nouvelle conversation"><RotateCcw size={16} /></button>}

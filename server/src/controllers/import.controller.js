@@ -285,7 +285,7 @@ const modele = ah(async (req, res) => {
   });
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Aqoon UNEFD';
+  wb.creator = 'CASAF';
   const ws = wb.addWorksheet('Etudiants', { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = COLONNES.map((c) => ({ header: c.titre, key: c.cle, width: c.largeur }));
   const entete = ws.getRow(1);
@@ -315,7 +315,7 @@ const modele = ah(async (req, res) => {
   const aide = wb.addWorksheet('Mode d\'emploi');
   aide.getColumn(1).width = 110;
   [
-    'IMPORT DES ÉTUDIANTS — Aqoon UNEFD',
+    'IMPORT DES ÉTUDIANTS — CASAF',
     '',
     '1. Remplissez la feuille « Etudiants » : une ligne par étudiant, sans modifier la ligne de titres.',
     '2. Colonnes obligatoires : Nom, Prénom, Filière (choisie dans la liste déroulante).',
@@ -341,7 +341,7 @@ const { calculerRisques } = require('../utils/risque');
 /** Classeur avec en-tête coloré, filtres automatiques et volet figé. */
 const nouveauClasseur = (nomFeuille, colonnes) => {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Aqoon UNEFD';
+  wb.creator = 'CASAF';
   const ws = wb.addWorksheet(nomFeuille, { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = colonnes;
   const entete = ws.getRow(1);

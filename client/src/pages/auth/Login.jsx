@@ -6,17 +6,17 @@ import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { Spinner } from '../../components/ui/Loader';
-import { LogoMark } from '../../components/brand/Logo';
+import { LogoWordmark } from '../../components/brand/Logo';
 import { BRAND } from '../../config/brand';
 
 // Comptes de démo affichés uniquement en développement ou si VITE_DEMO=true
 const DEMO = import.meta.env.DEV || import.meta.env.VITE_DEMO === 'true';
 const DEMO_ACCOUNTS = [
-  ['Étudiant', 'etudiant@unefd.dj', 'Etudiant@2025!'],
-  ['Enseignant', 'ahmed.ibrahim@unefd.dj', 'Prof@2025!'],
-  ['Secrétariat', 'secretariat@unefd.dj', 'Secret@2025!'],
-  ['Direction', 'directeur@unefd.dj', 'Directeur@2025!'],
-  ['Super Admin', 'admin@aqoon.dj', 'Admin@2025!'],
+  ['Apprenante', 'etudiant@casaf.dj', 'Etudiant@2025!'],
+  ['Enseignant', 'ahmed.ibrahim@casaf.dj', 'Prof@2025!'],
+  ['Secrétariat', 'secretariat@casaf.dj', 'Secret@2025!'],
+  ['Direction', 'directeur@casaf.dj', 'Directeur@2025!'],
+  ['Super Admin', 'admin@casaf.dj', 'Admin@2025!'],
 ];
 
 export default function Login() {
@@ -51,9 +51,9 @@ export default function Login() {
           className="w-full max-w-[380px]"
         >
           <div className="text-center mb-8">
-            <LogoMark size={76} className="mx-auto mb-5 rounded-[22%] shadow-xl shadow-primary-600/20" />
-            <h1 className="text-[34px] font-bold text-slate-900 tracking-tight">{BRAND.nom} <span className="text-primary-600">{BRAND.organisation}</span></h1>
-            <p className="text-[17px] text-slate-500 mt-1">{BRAND.slogan}</p>
+            <h1 className="sr-only">{BRAND.nom}</h1>
+            <LogoWordmark width={260} className="mx-auto mb-2" />
+            <p className="text-[16px] text-slate-500">{BRAND.slogan}</p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
