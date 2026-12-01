@@ -181,13 +181,13 @@ export default function Etablissements() {
             <h3 className="text-sm font-semibold text-slate-700 mb-3">Compte Directeur</h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+                <input {...register('dirPrenom')} className="input-field" placeholder="Prénom" />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
                 <input {...register('dirNom', { required: 'Requis' })} className="input-field" placeholder="Nom du directeur" />
                 {errors.dirNom && <p className="text-red-500 text-xs mt-1">{errors.dirNom.message}</p>}
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
-                <input {...register('dirPrenom')} className="input-field" placeholder="Prénom" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Email *</label>

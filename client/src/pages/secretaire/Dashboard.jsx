@@ -98,10 +98,10 @@ export default function SecretaireDashboard() {
               <div key={etu.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${etu.sexe === 'F' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                    {etu.nom.charAt(0)}{etu.prenom.charAt(0)}
+                    {etu.prenom.charAt(0)}{etu.nom.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-semibold text-slate-900">{etu.nom} {etu.prenom}</p>
+                    <p className="font-semibold text-slate-900">{etu.prenom} {etu.nom}</p>
                     <p className="text-xs text-slate-400">{etu.matricule} · {etu.filiere?.nom} · {etu.telephone}</p>
                   </div>
                 </div>

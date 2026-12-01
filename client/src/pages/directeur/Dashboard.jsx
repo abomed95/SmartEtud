@@ -122,7 +122,7 @@ export default function DirecteurDashboard() {
                   {i + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-900 truncate">{etu.nom} {etu.prenom}</p>
+                  <p className="text-sm font-medium text-slate-900 truncate">{etu.prenom} {etu.nom}</p>
                   <p className="text-xs text-slate-400 truncate">{etu.filiere?.nom}</p>
                 </div>
                 <span className="text-sm font-bold text-primary-600">{etu.moyenne?.toFixed(2)}</span>

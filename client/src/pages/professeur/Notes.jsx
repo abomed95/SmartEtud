@@ -178,9 +178,9 @@ export default function Notes() {
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${etu.sexe === 'F' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                            {etu.nom.charAt(0)}{etu.prenom.charAt(0)}
+                            {etu.prenom.charAt(0)}{etu.nom.charAt(0)}
                           </div>
-                          <span className="font-medium text-sm text-slate-900">{etu.nom} {etu.prenom}</span>
+                          <span className="font-medium text-sm text-slate-900">{etu.prenom} {etu.nom}</span>
                         </div>
                       </td>
                       <td className="table-cell hidden sm:table-cell font-mono text-xs text-slate-400">{etu.matricule}</td>

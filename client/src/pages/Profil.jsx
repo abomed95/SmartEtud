@@ -42,10 +42,10 @@ export default function Profil() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card p-6">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center text-primary-700 font-bold text-2xl">
-            {user?.nom?.charAt(0)}{user?.prenom?.charAt(0) || ''}
+            {user?.prenom?.charAt(0) || ''}{user?.nom?.charAt(0)}
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{user?.nom} {user?.prenom}</h2>
+            <h2 className="text-xl font-bold text-slate-900">{user?.prenom} {user?.nom}</h2>
             <p className="text-slate-500">{user?.email}</p>
             <div className="flex items-center gap-2 mt-1">
               <Shield size={14} className="text-primary-600" />

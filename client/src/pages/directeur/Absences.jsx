@@ -33,7 +33,7 @@ export default function Absences() {
 
   const filtered = absences.filter(a => {
     if (!search) return true;
-    const name = `${a.etudiant?.nom} ${a.etudiant?.prenom}`.toLowerCase();
+    const name = `${a.etudiant?.prenom} ${a.etudiant?.nom}`.toLowerCase();
     return name.includes(search.toLowerCase()) || a.etudiant?.matricule?.includes(search);
   });
 
@@ -102,7 +102,7 @@ export default function Absences() {
                   <motion.tr key={abs.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }} className="table-row">
                     <td className="table-cell">
                       <div>
-                        <p className="font-medium text-sm text-slate-900">{abs.etudiant?.nom} {abs.etudiant?.prenom}</p>
+                        <p className="font-medium text-sm text-slate-900">{abs.etudiant?.prenom} {abs.etudiant?.nom}</p>
                         <p className="text-xs text-slate-400 font-mono">{abs.etudiant?.matricule}</p>
                       </div>
                     </td>

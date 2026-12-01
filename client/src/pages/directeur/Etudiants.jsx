@@ -178,10 +178,10 @@ export default function Etudiants() {
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
                         <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${etu.sexe === 'F' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {etu.nom.charAt(0)}{etu.prenom.charAt(0)}
+                          {etu.prenom.charAt(0)}{etu.nom.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-medium text-slate-900 text-sm">{etu.nom} {etu.prenom}</p>
+                          <p className="font-medium text-slate-900 text-sm">{etu.prenom} {etu.nom}</p>
                           <p className="text-xs text-slate-400 sm:hidden">{etu.filiere?.nom}</p>
                         </div>
                       </div>
@@ -223,14 +223,14 @@ export default function Etudiants() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
-              <input {...register('nom', { required: 'Requis' })} className="input-field" placeholder="Nom de famille" />
-              {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom.message}</p>}
-            </div>
-            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Prénom *</label>
               <input {...register('prenom', { required: 'Requis' })} className="input-field" placeholder="Prénom" />
               {errors.prenom && <p className="text-red-500 text-xs mt-1">{errors.prenom.message}</p>}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
+              <input {...register('nom', { required: 'Requis' })} className="input-field" placeholder="Nom de famille" />
+              {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Téléphone</label>
@@ -313,7 +313,7 @@ export default function Etudiants() {
         onClose={() => setDeleteDialog(null)}
         onConfirm={handleDelete}
         title="Supprimer l'étudiant"
-        message={`Supprimer "${deleteDialog?.nom} ${deleteDialog?.prenom}" ? Cette action est irréversible.`}
+        message={`Supprimer "${deleteDialog?.prenom} ${deleteDialog?.nom}" ? Cette action est irréversible.`}
       />
     </div>
   );

@@ -81,7 +81,7 @@ export default function Secretaires() {
   };
 
   const filtered = secretaires.filter(s =>
-    `${s.nom} ${s.prenom}`.toLowerCase().includes(search.toLowerCase()) ||
+    `${s.prenom} ${s.nom}`.toLowerCase().includes(search.toLowerCase()) ||
     s.email?.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -110,10 +110,10 @@ export default function Secretaires() {
             <motion.div key={sec.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="card p-5">
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center flex-shrink-0 text-teal-700 font-bold">
-                  {sec.nom?.charAt(0)}{sec.prenom?.charAt(0) || ''}
+                  {sec.prenom?.charAt(0) || ''}{sec.nom?.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-slate-900 truncate">{sec.nom} {sec.prenom}</p>
+                  <p className="font-semibold text-slate-900 truncate">{sec.prenom} {sec.nom}</p>
                   <p className="text-xs text-slate-400 truncate">{sec.email}</p>
                   {sec.telephone && <p className="text-xs text-slate-400">📞 {sec.telephone}</p>}
                 </div>
@@ -148,13 +148,13 @@ export default function Secretaires() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+              <input {...register('prenom')} className="input-field" />
+            </div>
+            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Nom *</label>
               <input {...register('nom', { required: 'Requis' })} className="input-field" />
               {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom.message}</p>}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
-              <input {...register('prenom')} className="input-field" />
             </div>
           </div>
           {!editSec && (
@@ -198,7 +198,7 @@ export default function Secretaires() {
         </form>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer la secrétaire" message={`Supprimer le compte de "${deleteDialog?.nom} ${deleteDialog?.prenom}" ?`} />
+      <ConfirmDialog isOpen={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Supprimer la secrétaire" message={`Supprimer le compte de "${deleteDialog?.prenom} ${deleteDialog?.nom}" ?`} />
     </div>
   );
 }

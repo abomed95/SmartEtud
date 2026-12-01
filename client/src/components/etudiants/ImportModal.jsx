@@ -14,8 +14,8 @@ const cellule = (v) => {
 };
 
 const telechargerIdentifiants = (comptes) => {
-  const lignes = [['Matricule', 'Nom', 'Prénom', 'Filière', 'Email', 'Mot de passe temporaire'],
-    ...comptes.map((c) => [c.matricule, c.nom, c.prenom, c.filiere, c.email, c.motDePasse])];
+  const lignes = [['Matricule', 'Prénom', 'Nom', 'Filière', 'Email', 'Mot de passe temporaire'],
+    ...comptes.map((c) => [c.matricule, c.prenom, c.nom, c.filiere, c.email, c.motDePasse])];
   const csv = `﻿${lignes.map((l) => l.map(cellule).join(';')).join('\r\n')}`;
   downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `identifiants_portail_${new Date().toISOString().slice(0, 10)}.csv`);
 };
@@ -121,7 +121,7 @@ export default function ImportModal({ isOpen, onClose, onImported }) {
                       {apercu.apercu.slice(0, 20).map((v) => (
                         <tr key={v.ligne} className="table-row">
                           <td className="table-cell text-slate-400">{v.ligne}</td>
-                          <td className="table-cell">{v.nom} {v.prenom}</td>
+                          <td className="table-cell">{v.prenom} {v.nom}</td>
                           <td className="table-cell">{v.filiere}</td>
                           <td className="table-cell">{v.niveau || '—'}</td>
                           <td className="table-cell">{v.acces ? 'oui' : '—'}</td>

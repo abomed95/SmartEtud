@@ -150,7 +150,7 @@ export default function Paiements() {
                   <motion.tr key={pai.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.03 }} className="table-row">
                     <td className="table-cell">
                       <div>
-                        <p className="font-medium text-sm text-slate-900">{pai.etudiant?.nom} {pai.etudiant?.prenom}</p>
+                        <p className="font-medium text-sm text-slate-900">{pai.etudiant?.prenom} {pai.etudiant?.nom}</p>
                         <p className="text-xs text-slate-400">{pai.etudiant?.filiere?.nom}</p>
                       </div>
                     </td>
@@ -199,11 +199,11 @@ export default function Paiements() {
                           className="w-full text-left px-3 py-2 hover:bg-slate-50 text-sm"
                           onClick={() => {
                             setValue('etudiantId', e.id, { shouldValidate: true }); // (avant : modification du DOM ignorée par le formulaire)
-                            setSearchEtu(`${e.nom} ${e.prenom} (${e.matricule})`);
+                            setSearchEtu(`${e.prenom} ${e.nom} (${e.matricule})`);
                             setEtudiants([]);
                           }}
                         >
-                          {e.nom} {e.prenom} — {e.matricule}
+                          {e.prenom} {e.nom} — {e.matricule}
                         </button>
                       ))}
                     </div>
