@@ -71,7 +71,14 @@ export const etudiantAPI = {
   create: (data) => api.post('/etudiants', data),
   update: (id, data) => api.put(`/etudiants/${id}`, data),
   remove: (id) => api.delete(`/etudiants/${id}`),
-  createCompte: (id, data) => api.post(`/etudiants/${id}/compte`, data)
+  createCompte: (id, data) => api.post(`/etudiants/${id}/compte`, data),
+  modeleImport: () => api.get('/etudiants/import/modele', { responseType: 'blob' }),
+  importer: (file, mode) => {
+    const form = new FormData();
+    form.append('fichier', file);
+    return api.post('/etudiants/import', form, { params: { mode }, headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300000 });
+  },
+  exporter: (params) => api.get('/etudiants/export', { params, responseType: 'blob', timeout: 120000 })
 };
 
 export const noteAPI = {
@@ -98,7 +105,8 @@ export const paiementAPI = {
   getById: (id) => api.get(`/paiements/${id}`),
   create: (data) => api.post('/paiements', data),
   update: (id, data) => api.put(`/paiements/${id}`, data),
-  remove: (id) => api.delete(`/paiements/${id}`)
+  remove: (id) => api.delete(`/paiements/${id}`),
+  exporter: (params) => api.get('/paiements/export', { params, responseType: 'blob', timeout: 120000 })
 };
 
 export const statsAPI = {

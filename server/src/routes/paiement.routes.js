@@ -5,6 +5,7 @@ const { requireAuth, requireRole, STAFF } = require('../middlewares/auth.middlew
 
 router.use(requireAuth);
 router.get('/', ctrl.getAll); // ETUDIANT : uniquement ses propres données
+router.get('/export', requireRole('SUPER_ADMIN', 'DIRECTEUR', 'SECRETAIRE'), require('../controllers/import.controller').exporterPaiements);
 router.get('/:id', ctrl.getById);
 router.post('/', requireRole('SUPER_ADMIN', 'DIRECTEUR', 'SECRETAIRE'), ctrl.create);
 router.put('/:id', requireRole('SUPER_ADMIN', 'DIRECTEUR', 'SECRETAIRE'), ctrl.update);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, GraduationCap, Search, Trash2, Pencil, KeyRound, FileText, Copy } from 'lucide-react';
+import { Plus, GraduationCap, Search, Trash2, Pencil, KeyRound, FileText, Copy, FileSpreadsheet, Download } from 'lucide-react';
+import ImportModal from '../../components/etudiants/ImportModal';
 import { useForm } from 'react-hook-form';
 import { etudiantAPI, filiereAPI, pdfAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +29,8 @@ export default function Etudiants() {
   const [acces, setAcces] = useState(null);       // étudiant pour lequel on crée l'accès portail
   const [accesEmail, setAccesEmail] = useState('');
   const [identifiants, setIdentifiants] = useState(null); // mot de passe temporaire à transmettre
+  const [importOpen, setImportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const { user } = useAuth();
   const isDirecteur = user?.role === 'DIRECTEUR';
 
@@ -100,6 +103,13 @@ export default function Etudiants() {
     } catch (err) { toast.error(err.error || 'Erreur'); }
   };
 
+  const exporter = async () => {
+    setExporting(true);
+    try { downloadBlob(await etudiantAPI.exporter({ filiereId: filterFiliere || undefined }), `etudiants_${new Date().toISOString().slice(0, 10)}.xlsx`); }
+    catch { toast.error('Export impossible'); }
+    finally { setExporting(false); }
+  };
+
   const bulletin = async (etu) => {
     try { downloadBlob(await pdfAPI.getBulletin(etu.id), `bulletin_${etu.matricule}.pdf`); }
     catch { toast.error('Génération impossible'); }
@@ -114,9 +124,17 @@ export default function Etudiants() {
           <h1 className="page-title">Étudiants</h1>
           <p className="text-slate-500 text-sm mt-1">{etudiants.length} étudiant(s)</p>
         </div>
-        <button onClick={openCreate} className="btn-primary">
-          <Plus size={18} /> Inscrire un étudiant
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={exporter} disabled={exporting} className="btn-secondary">
+            {exporting ? <Spinner size={16} /> : <Download size={17} />} Exporter
+          </button>
+          <button onClick={() => setImportOpen(true)} className="btn-secondary">
+            <FileSpreadsheet size={17} /> Importer (Excel)
+          </button>
+          <button onClick={openCreate} className="btn-primary">
+            <Plus size={18} /> Inscrire un étudiant
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
@@ -287,6 +305,8 @@ export default function Etudiants() {
           <p className="text-[12px] text-slate-500">Ce mot de passe ne sera plus affiché. Demandez à l'étudiant de le changer dans « Réglages » dès sa première connexion.</p>
         </div>
       </Modal>
+
+      <ImportModal isOpen={importOpen} onClose={() => setImportOpen(false)} onImported={load} />
 
       <ConfirmDialog
         isOpen={!!deleteDialog}

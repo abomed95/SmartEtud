@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, CreditCard, Search, FileDown, Pencil } from 'lucide-react';
+import { Plus, CreditCard, Search, FileDown, Pencil, Download } from 'lucide-react';
+import { downloadBlob } from '../../utils/helpers';
 import { useForm } from 'react-hook-form';
 import { paiementAPI, etudiantAPI } from '../../services/api';
 import Modal from '../../components/ui/Modal';
@@ -90,7 +91,16 @@ export default function Paiements() {
           <h1 className="page-title">Paiements</h1>
           <p className="text-slate-500 text-sm mt-1">{paiements.length} paiement(s)</p>
         </div>
-        <button onClick={openCreate} className="btn-primary"><Plus size={18} />Nouveau paiement</button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={async () => {
+              try { downloadBlob(await paiementAPI.exporter({ statut: filterStatut || undefined }), `paiements_${new Date().toISOString().slice(0, 10)}.xlsx`); }
+              catch { toast.error('Export impossible'); }
+            }}
+            className="btn-secondary"
+          ><Download size={17} /> Exporter</button>
+          <button onClick={openCreate} className="btn-primary"><Plus size={18} />Nouveau paiement</button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
